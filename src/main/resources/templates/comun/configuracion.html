@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuración - APQRS</title>
+    <link rel="stylesheet" th:href="@{/css/formResidente.css}">
+</head>
+<body>
+    <div class="wrap">
+        <div class="topbar"><a th:href="@{/}">&larr; Volver al panel</a></div>
+        <div class="card">
+            <h1>Configuración</h1>
+            <p class="sub">Preferencias de tu cuenta</p>
+            <div class="detail-grid">
+                <div><span class="detail-label">Correo de la cuenta</span><span class="detail-value" th:text="${usuarioActual.correo}">correo</span></div>
+                <div><span class="detail-label">Rol</span><span class="detail-value" th:text="${usuarioActual.rolEtiqueta}">Rol</span></div>
+            </div>
+            <p class="hint" style="margin-top:20px;">
+                Para cambiar tu contraseña o tu teléfono, ve a <a th:href="@{/perfil}">Mi Perfil</a>.
+                <span th:if="${usuarioActual.admin}">
+                    Para cambiar el horario de atención de citas, ve a <a th:href="@{/admin/citas/disponibilidad}">Configurar Disponibilidad</a>.
+                </span>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

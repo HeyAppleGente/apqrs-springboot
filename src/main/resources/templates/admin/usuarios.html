@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usuarios y Unidades - APQRS</title>
+    <link rel="stylesheet" th:href="@{/css/DashAdmin.css}">
+    <link rel="stylesheet" th:href="@{/css/gestionUsuarios.css}">
+    <link rel="stylesheet" th:href="@{/css/dropdowns.css}">
+</head>
+<body>
+    <th:block th:replace="~{fragments/layout :: sidebarAdmin('usuarios')}"></th:block>
+    <div class="main-wrapper">
+        <th:block th:replace="~{fragments/layout :: headerAdmin}"></th:block>
+        <main class="content">
+            <div class="page-title-row">
+                <div>
+                    <h1>Gestión de Usuarios y Unidades</h1>
+                    <p class="page-subtitle">Administra residentes y propiedades del conjunto</p>
+                </div>
+                <div class="page-title-actions">
+                    <a class="btn-outline" th:href="@{/admin/usuarios/exportar}">Exportar</a>
+                    <a class="btn-primary" th:href="@{/admin/usuarios/nuevo}">Nuevo Residente</a>
+                </div>
+            </div>
+
+            <div class="alert alert-success" th:if="${mensaje != null}" th:text="${mensaje}">Ok</div>
+            <div class="alert alert-danger" th:if="${error != null}" th:text="${error}">Error</div>
+
+            <div class="metrics-usuarios">
+                <div class="card"><div class="stat-label">Total Residentes</div><div class="stat-value" th:text="${pag.totalResidentes}">0</div></div>
+                <div class="card"><div class="stat-label">Propietarios</div><div class="stat-value" th:text="${pag.propietarios}">0</div></div>
+                <div class="card"><div class="stat-label">Arrendatarios</div><div class="stat-value" th:text="${pag.arrendatarios}">0</div></div>
+                <div class="card"><div class="stat-label">Unidades Ocupadas</div><div class="stat-value stat-value-success" th:text="${pag.porcentajeOcupacion + '%'}">0%</div></div>
+            </div>
+
+            <div class="panel">
+                <form method="get" th:action="@{/admin/usuarios}" class="filter-bar">
+                    <div class="search-box">
+                        <input type="text" name="q" placeholder="Buscar por nombre, unidad, correo..." th:value="${q}">
+                    </div>
+                    <select name="estado" class="filter-select" onchange="this.form.submit()">
+                        <option value="Todos" th:selected="${estado == 'Todos'}">Todos</option>
+                        <option value="Propietario" th:selected="${estado == 'Propietario'}">Propietarios</option>
+                        <option value="Arrendatario" th:selected="${estado == 'Arrendatario'}">Arrendatarios</option>
+                    </select>
+                    <button type="submit" class="btn-outline btn-search">Buscar</button>
+                </form>
+
+                <div class="empty-state" th:if="${#lists.isEmpty(pag.residentes)}">No se encontraron residentes con esos criterios.</div>
+
+                <table class="usuarios-table" th:unless="${#lists.isEmpty(pag.residentes)}">
+                    <thead>
+                        <tr><th>Nombre</th><th>Unidad</th><th>Correo</th><th>Teléfono</th><th>Estado</th><th>Fecha Registro</th><th>Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="u : ${pag.residentes}">
+                            <td class="cell-nombre" th:text="${u.nombreCompleto}">Nombre</td>
+                            <td th:text="${u.apartamento.unidad}">Torre - Apto</td>
+                            <td class="cell-muted" th:text="${u.correo}">correo</td>
+                            <td class="cell-muted" th:text="${u.telefono}">300</td>
+                            <td><span class="badge-pill" th:classappend="${u.arrendatario} ? 'badge-arrendatario' : 'badge-propietario'" th:text="${u.tipoOcupante}">Propietario</span></td>
+                            <td class="cell-muted" th:text="${#temporals.format(u.fechaRegistro, 'yyyy-MM-dd')}">2026-01-01</td>
+                            <td>
+                                <div class="row-actions">
+                                    <a th:href="@{/admin/usuarios/{id}(id=${u.idUsuario})}" title="Ver">Ver</a>
+                                    <a th:href="@{/admin/usuarios/{id}/editar(id=${u.idUsuario})}" title="Editar">Editar</a>
+                                    <form method="post" th:action="@{/admin/usuarios/{id}/resetear(id=${u.idUsuario})}" class="inline-form"
+                                          onsubmit="return confirm('¿Restablecer la contraseña de este residente al valor por defecto?');">
+                                        <button type="submit" title="Restablecer contraseña">Restablecer clave</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="pagination-bar">
+                    <span class="pagination-info" th:text="${'Mostrando ' + pag.desde + '–' + pag.hasta + ' de ' + pag.totalFiltrados}">Mostrando 1–5 de 5</span>
+                    <div class="pagination-controls">
+                        <a class="page-btn" th:classappend="${pag.pagina <= 1} ? 'disabled'"
+                           th:href="@{/admin/usuarios(pagina=${pag.pagina > 1 ? pag.pagina - 1 : 1}, q=${q}, estado=${estado})}">&larr; Anterior</a>
+                        <a class="page-btn" th:classappend="${pag.pagina >= pag.totalPaginas} ? 'disabled'"
+                           th:href="@{/admin/usuarios(pagina=${pag.pagina < pag.totalPaginas ? pag.pagina + 1 : pag.totalPaginas}, q=${q}, estado=${estado})}">Siguiente &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <th:block th:replace="~{fragments/layout :: scriptDropdown}"></th:block>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reprogramar cita - Sistema APQRS</title>
+    <link rel="stylesheet" th:href="@{/css/DashResidente.css}">
+    <link rel="stylesheet" th:href="@{/css/calendarioCitas.css}">
+    <link rel="stylesheet" th:href="@{/css/dropdowns.css}">
+</head>
+<body>
+    <th:block th:replace="~{fragments/layout :: sidebarResidente('citas')}"></th:block>
+    <div class="main-wrapper">
+        <th:block th:replace="~{fragments/layout :: headerResidente(null)}"></th:block>
+        <main class="content">
+            <div class="page-title-row">
+                <div>
+                    <h1>Reprogramar cita</h1>
+                    <p class="page-subtitle" th:text="${'Cita actual: ' + cita.fecha + ' a las ' + #temporals.format(cita.hora, 'HH:mm') + ' — ' + cita.tipoCita.nombre}">Cita actual</p>
+                </div>
+                <a class="btn-outline" th:href="@{/residente/citas}">&larr; Mis citas</a>
+            </div>
+
+            <div class="alert alert-danger" th:if="${error != null}" th:text="${error}">Error</div>
+
+            <div class="calendar-card">
+                <!-- Paso 1: elegir otra fecha y ver qué horas están libres -->
+                <form method="get" th:action="@{/residente/citas/{id}/editar(id=${cita.idCitas})}" style="margin-bottom: 22px;">
+                    <div class="form-group">
+                        <label for="fecha">Nueva fecha</label>
+                        <input type="date" id="fecha" name="fecha" th:value="${fechaConsulta}"
+                               th:min="${T(java.time.LocalDate).now()}" th:max="${T(java.time.LocalDate).now().plusDays(T(com.apqrs.service.CitaService).MAX_DIAS_ANTICIPACION)}">
+                    </div>
+                    <button type="submit" class="btn-outline">Ver horarios de esta fecha</button>
+                </form>
+
+                <p class="empty-state" th:unless="${diaAgendable}">Administración no atiende ese día. Elige otra fecha.</p>
+                <p class="empty-state" th:if="${diaAgendable and #lists.isEmpty(libres)}">No quedan horarios libres ese día. Elige otra fecha.</p>
+
+                <!-- Paso 2: elegir la hora y guardar -->
+                <form method="post" th:action="@{/residente/citas/{id}/editar(id=${cita.idCitas})}" th:if="${diaAgendable and !#lists.isEmpty(libres)}">
+                    <input type="hidden" name="fecha" th:value="${fechaConsulta}">
+                    <div class="form-group">
+                        <label>Hora</label>
+                        <div class="seat-legend">
+                            <span><i class="dot dot-libre"></i> Libre</span>
+                            <span><i class="dot dot-elegida"></i> Elegida</span>
+                            <span><i class="dot dot-ocupada"></i> No disponible</span>
+                        </div>
+                        <div class="seat-grid">
+                            <th:block th:each="slot, st : ${slots}">
+                                <div class="seat seat-ocupada" th:unless="${libres.contains(slot)}"><label th:text="${#temporals.format(slot, 'HH:mm')}">09:00</label></div>
+                                <div class="seat" th:if="${libres.contains(slot)}">
+                                    <input type="radio" name="hora" th:id="${'hora' + st.index}" th:value="${#temporals.format(slot, 'HH:mm')}"
+                                           th:checked="${slot == cita.hora and fechaConsulta == cita.fecha}" required>
+                                    <label th:for="${'hora' + st.index}" th:text="${#temporals.format(slot, 'HH:mm')}">09:00</label>
+                                </div>
+                            </th:block>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="tipoCita">Tipo de cita</label>
+                        <select id="tipoCita" name="tipoCita" required>
+                            <option th:each="t : ${tiposCita}" th:value="${t.idTipoCita}" th:text="${t.nombre}"
+                                    th:selected="${t.idTipoCita == cita.tipoCita.idTipoCita}">Tipo</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="observaciones">Motivo de la cita</label>
+                        <textarea id="observaciones" name="observaciones" maxlength="500" required th:text="${cita.observaciones}"></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary btn-block">Guardar cambios</button>
+                </form>
+            </div>
+        </main>
+    </div>
+    <th:block th:replace="~{fragments/layout :: scriptDropdown}"></th:block>
+</body>
+</html>

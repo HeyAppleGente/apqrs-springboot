@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Residente - APQRS</title>
+    <link rel="stylesheet" th:href="@{/css/formResidente.css}">
+</head>
+<body>
+    <div class="wrap">
+        <div class="topbar"><a th:href="@{/admin/usuarios}">&larr; Volver a Usuarios y Unidades</a></div>
+        <div class="card">
+            <h1 th:text="${editar} ? 'Editar Residente' : 'Nuevo Residente'">Nuevo Residente</h1>
+            <p class="sub" th:text="${editar} ? 'Actualiza los datos del residente.' : 'Registra un nuevo residente y asígnalo a una unidad.'">Registra</p>
+            <div class="alert alert-danger" th:if="${error != null}" th:text="${error}">Error</div>
+
+            <form method="post" th:object="${form}" th:action="${editar} ? @{/admin/usuarios/{id}(id=${idEditar})} : @{/admin/usuarios}">
+                <div class="form-row">
+                    <div class="form-group"><label for="nombre">Nombre</label><input type="text" id="nombre" name="nombre" th:value="*{nombre}" required></div>
+                    <div class="form-group"><label for="apellido">Apellido</label><input type="text" id="apellido" name="apellido" th:value="*{apellido}" required></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tipoDocumento">Tipo de documento</label>
+                        <select id="tipoDocumento" name="tipoDocumento" required>
+                            <option th:each="td : ${tiposDocumento}" th:value="${td.idTipoDocumento}" th:text="${td.nombre}"
+                                    th:selected="${form.tipoDocumento != null and form.tipoDocumento == td.idTipoDocumento}">Cédula</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label for="numeroDocumento">Número de documento</label><input type="text" id="numeroDocumento" name="numeroDocumento" th:value="*{numeroDocumento}" required></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="telefono">Teléfono</label><input type="text" id="telefono" name="telefono" th:value="*{telefono}" required></div>
+                    <div class="form-group"><label for="correo">Correo</label><input type="email" id="correo" name="correo" th:value="*{correo}" maxlength="45" required></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="torre">Torre / Bloque</label>
+                        <input type="text" id="torre" name="torre" th:value="*{torre}" required placeholder="Ej: 4, B, Torre Norte...">
+                        <span class="field-hint">Si la torre no existe todavía, se crea automáticamente. Las torres 1, 10 y 32 solo tienen 2 apartamentos por piso.</span>
+                    </div>
+                    <div class="form-group"><label for="numeroApartamento">Número de apartamento</label><input type="text" id="numeroApartamento" name="numeroApartamento" th:value="*{numeroApartamento}" required placeholder="Ej: 501"></div>
+                </div>
+                <div class="form-group">
+                    <label for="tipoOcupante">Tipo de ocupante</label>
+                    <select id="tipoOcupante" name="tipoOcupante" required>
+                        <option value="Propietario" th:selected="*{tipoOcupante == 'Propietario'}">Propietario</option>
+                        <option value="Arrendatario" th:selected="*{tipoOcupante == 'Arrendatario'}">Arrendatario</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="password" th:text="${editar} ? 'Nueva contraseña (opcional)' : 'Contraseña'">Contraseña</label>
+                    <input type="password" id="password" name="password" minlength="8" th:required="${!editar}"
+                           th:placeholder="${editar} ? 'Déjalo en blanco para mantener la actual' : 'Mínimo 8 caracteres'">
+                </div>
+                <button type="submit" class="btn" th:text="${editar} ? 'Guardar Cambios' : 'Crear Residente'">Guardar</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

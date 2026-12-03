@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Citas - Sistema APQRS</title>
+    <link rel="stylesheet" th:href="@{/css/DashResidente.css}">
+    <link rel="stylesheet" th:href="@{/css/dropdowns.css}">
+    <link rel="stylesheet" th:href="@{/css/masterDetail.css}">
+    <link rel="stylesheet" th:href="@{/css/timeline.css}">
+</head>
+<body>
+    <th:block th:replace="~{fragments/layout :: sidebarResidente('citas')}"></th:block>
+    <div class="main-wrapper">
+        <th:block th:replace="~{fragments/layout :: headerResidente(null)}"></th:block>
+        <main class="content">
+            <div class="page-title-row">
+                <div>
+                    <h1>Mis Citas</h1>
+                    <p class="page-subtitle">Agenda tus citas con administración según su disponibilidad</p>
+                </div>
+                <a class="btn-primary" th:href="@{/residente/citas/agendar}">+ Agendar cita</a>
+            </div>
+
+            <div class="alert alert-success" th:if="${mensaje != null}" th:text="${mensaje}">Ok</div>
+            <div class="alert alert-danger" th:if="${error != null}" th:text="${error}">Error</div>
+
+            <div class="md-empty-list" th:if="${#lists.isEmpty(citas)}" style="background:#fff; border:1px solid #e2e8f0; border-radius:14px;">
+                Todavía no tienes citas agendadas. Usa el botón "Agendar cita" para elegir un día y una hora disponibles.
+            </div>
+
+            <th:block th:unless="${#lists.isEmpty(citas)}">
+                <div class="md-toolbar">
+                    <div class="md-search">
+                        <input type="text" id="buscador" placeholder="Buscar por fecha o motivo..." oninput="filtrarLista()">
+                    </div>
+                    <div class="md-filters">
+                        <select id="filtroEstado" onchange="filtrarLista()">
+                            <option value="">Todos los estados</option>
+                            <option value="proxima">Próximas</option>
+                            <option value="pasada">Pasadas</option>
+                            <option value="cancelada">Canceladas</option>
+                        </select>
+                        <select id="filtroTipo" onchange="filtrarLista()">
+                            <option value="">Todos los tipos</option>
+                            <option th:each="t : ${tipos}" th:value="${t.nombre}" th:text="${t.nombre}">Tipo</option>
+                        </select>
+                        <span class="md-results-count" id="contadorResultados"></span>
+                    </div>
+                </div>
+
+                <div class="md-layout">
+                    <div class="md-list" id="listaCitas">
+                        <button type="button" class="md-item" th:each="c : ${citas}" th:id="${'item-' + c.idCitas}"
+                                th:attr="data-estado=${c.cancelada ? 'cancelada' : (c.futura ? 'proxima' : 'pasada')},data-tipo=${c.tipoCita.nombre},data-search=${#strings.toLowerCase(c.fecha + ' ' + c.observaciones + ' ' + c.tipoCita.nombre)}"
+                                th:onclick="|seleccionar('${c.idCitas}')|">
+                            <div class="md-item-top">
+                                <span class="md-item-id" th:text="${c.fecha}">2026-01-01</span>
+                                <span class="badge-pill badge-arrendatario" th:if="${c.cancelada}">Cancelada</span>
+                                <span class="badge-pill" th:unless="${c.cancelada}" th:classappend="${c.confirmada} ? 'badge-propietario' : 'badge-arrendatario'"
+                                      th:text="${c.confirmada} ? 'Confirmada' : 'Pendiente'">Estado</span>
+                            </div>
+                            <div class="md-item-date">
+                                <span th:text="${#temporals.format(c.hora, 'HH:mm')}">09:00</span>
+                                <span class="badge-nueva" th:if="${!c.notificadaResidente}">Aviso nuevo</span>
+                            </div>
+                            <div class="md-item-title" th:text="${c.tipoCita.nombre}">Tipo</div>
+                            <div class="md-item-meta" th:text="${c.observaciones}">Motivo</div>
+                        </button>
+                    </div>
+
+                    <div class="md-detail-panel">
+                        <div class="md-placeholder" id="placeholder"><p>Selecciona una cita para ver los detalles</p></div>
+
+                        <div class="md-detail" th:each="c : ${citas}" th:id="${'detail-' + c.idCitas}">
+                            <div class="md-detail-header">
+                                <h2 th:text="${c.tipoCita.nombre}">Tipo</h2>
+                                <span class="badge-pill badge-arrendatario" th:if="${c.cancelada}">Cancelada</span>
+                                <span class="badge-pill" th:unless="${c.cancelada}" th:classappend="${c.confirmada} ? 'badge-propietario' : 'badge-arrendatario'"
+                                      th:text="${c.confirmada} ? 'Confirmada' : 'Pendiente'">Estado</span>
+                            </div>
+                            <div class="md-detail-meta" th:text="${c.fecha + ' a las ' + #temporals.format(c.hora, 'HH:mm')}">Fecha y hora</div>
+
+                            <div class="md-detail-section">
+                                <div class="md-detail-label">Motivo</div>
+                                <div class="md-detail-body" th:text="${c.observaciones}">Motivo</div>
+                            </div>
+
+                            <div class="related-card" th:if="${c.pqrs != null}">
+                                <div class="related-card-text">
+                                    <strong>PQRS relacionada</strong>
+                                    <span th:text="${'&quot;' + c.pqrs.asunto + '&quot;'}">"Asunto"</span>
+                                </div>
+                            </div>
+
+                            
+                            <div class="md-detail-section" th:if="${c.asistencia != null}">
+                                <span class="badge-pill" th:classappend="${c.asistencia == 'Asistio'} ? 'badge-propietario' : 'badge-arrendatario'"
+                                      th:text="${c.asistencia == 'Asistio'} ? 'Asististe a esta cita' : 'No asististe a esta cita'">Asistencia</span>
+                            </div>
+
+                            <!-- El residente reprograma o cancela él mismo (hasta 2 horas antes) -->
+                            <div class="md-detail-section" th:if="${c.cancelada}">
+                                <div class="md-detail-label">Estado</div>
+                                <div class="respuesta" th:text="${c.respuesta}">Cita cancelada</div>
+                            </div>
+                            <div class="md-detail-section" th:if="${c.modificablePorResidente}">
+                                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                                    <a class="btn-sm" th:href="@{/residente/citas/{id}/editar(id=${c.idCitas})}">Reprogramar</a>
+                                    <form th:action="@{/residente/citas/{id}/cancelar(id=${c.idCitas})}" method="post" style="margin:0;"
+                                          onsubmit="return confirm('¿Seguro que quieres cancelar esta cita? El horario quedará libre.');">
+                                        <button type="submit" class="btn-sm" style="background:#fef2f2; color:#b91c1c; border:1px solid #fecaca;">Cancelar cita</button>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="md-detail-section" th:if="${!c.cancelada and c.futura and !c.modificablePorResidente}">
+                                <div class="alert alert-danger" style="margin-bottom:0;"
+                                     th:text="${'Faltan menos de ' + T(com.apqrs.entity.Cita).HORAS_MINIMAS_CAMBIO + ' horas para tu cita, así que ya no puedes cambiarla desde aquí. Comunícate con administración.'}">Aviso</div>
+                            </div>
+
+                            <th:block th:with="hist=${historial.get(c.idCitas)}">
+                            <details class="timeline-toggle" th:if="${hist != null}">
+                                <summary>Ver seguimiento completo</summary>
+                                <div class="timeline">
+                                    <div class="timeline-node">
+                                        <div class="timeline-dot dot-inicio"></div>
+                                        <div class="timeline-node-title">Cita agendada</div>
+                                        <div class="timeline-node-meta" th:text="${#temporals.format(c.fechaCreacion, 'dd/MM/yyyy HH:mm')}">Fecha</div>
+                                    </div>
+                                    <div class="timeline-node" th:each="s : ${hist}">
+                                        <div class="timeline-dot" th:classappend="${c.cancelada} ? 'dot-cancelada' : 'dot-cita'"></div>
+                                        <div class="timeline-node-title">Actualización de administración</div>
+                                        <div class="timeline-node-meta" th:text="${#temporals.format(s.fechaRegistro, 'dd/MM/yyyy HH:mm')}">Fecha</div>
+                                        <div class="timeline-node-body" th:text="${s.comentario}">Comentario</div>
+                                    </div>
+                                </div>
+                            </details>
+                            </th:block>
+                        </div>
+                    </div>
+                </div>
+            </th:block>
+        </main>
+    </div>
+    <th:block th:replace="~{fragments/layout :: scriptDropdown}"></th:block>
+    <script>
+        function seleccionar(id) {
+            document.querySelectorAll('.md-item').forEach(function (el) { el.classList.remove('selected'); });
+            document.querySelectorAll('.md-detail').forEach(function (el) { el.classList.remove('active'); });
+            var item = document.getElementById('item-' + id);
+            var detail = document.getElementById('detail-' + id);
+            if (item) item.classList.add('selected');
+            if (detail) detail.classList.add('active');
+            var placeholder = document.getElementById('placeholder');
+            if (placeholder) placeholder.style.display = 'none';
+        }
+        function filtrarLista() {
+            var buscadorEl = document.getElementById('buscador');
+            var texto = buscadorEl ? buscadorEl.value.toLowerCase() : '';
+            var estado = document.getElementById('filtroEstado').value;
+            var tipo = document.getElementById('filtroTipo').value;
+            var visibles = 0;
+            document.querySelectorAll('.md-item').forEach(function (item) {
+                var coincideTexto = item.dataset.search.indexOf(texto) !== -1;
+                var coincideEstado = !estado || item.dataset.estado === estado;
+                var coincideTipo = !tipo || item.dataset.tipo === tipo;
+                var visible = coincideTexto && coincideEstado && coincideTipo;
+                item.style.display = visible ? 'block' : 'none';
+                if (visible) visibles++;
+            });
+            document.getElementById('contadorResultados').textContent = visibles + ' de ' + document.querySelectorAll('.md-item').length + ' resultados';
+        }
+        if (document.getElementById('filtroEstado')) { filtrarLista(); }
+    </script>
+</body>
+</html>

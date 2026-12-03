@@ -1,0 +1,254 @@
+/*
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/CascadeStyleSheet.css to edit this template
+*/
+/* 
+    Created on : 2/09/2026, 8:01:28 a. m.
+    Author     : Aprendiz
+*/
+
+* { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+}
+
+body {
+    background: linear-gradient(180deg, #92adcb 0%, #eef1f6 100%);
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    justify-content: center; 
+    min-height: 100vh; 
+    padding: 20px 0; 
+}
+
+.logo-container { 
+    text-align: center; 
+    margin-bottom: 20px; 
+    color: #1e3a8a; 
+    font-weight: bold; 
+    font-size: 14px; 
+    letter-spacing: 1px; 
+}
+
+.logo-icon { 
+    width: 40px; 
+    height: 40px; 
+    background-color: #1e3a8a; 
+    color: white; 
+    border-radius: 8px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    margin: 0 auto 8px auto; 
+}
+
+.card { 
+    background: white; 
+    border-radius: 12px; 
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08); 
+    width: 100%; 
+    max-width: 520px; 
+    overflow: hidden; 
+}
+
+.card-header { 
+    background-color: #3b52a4; 
+    color: white; 
+    padding: 24px 28px; 
+}
+
+.card-header h1 { 
+    font-size: 20px; 
+    font-weight: 600; 
+    margin-bottom: 4px; 
+}
+
+.card-header p { 
+    font-size: 13px; 
+    opacity: 0.85; 
+}
+
+.card-body { 
+    padding: 28px; 
+}
+
+.section-title { 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+    font-size: 12px; 
+    font-weight: 700; 
+    color: #6b7280; 
+    text-transform: uppercase; 
+    margin: 20px 0 12px 0; 
+    letter-spacing: 0.5px; 
+}
+
+.section-title:first-child { 
+    margin-top: 0; 
+}
+
+.badge-num { 
+    background-color: #e5e7eb; 
+    color: #374151; 
+    width: 20px; 
+    height: 20px; 
+    border-radius: 50%; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    font-size: 11px; 
+}
+
+.line { 
+    flex-grow: 1; 
+    height: 1px; 
+    background-color: #e5e7eb; 
+}
+
+.grid-2 { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    gap: 16px; 
+}
+
+@media (max-width: 560px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    body { padding: 16px; }
+}
+
+.form-group { 
+    margin-bottom: 14px; 
+}
+
+.form-group label { 
+    display: block; 
+    font-size: 13px; 
+    font-weight: 600; 
+    color: #374151; 
+    margin-bottom: 6px; 
+}
+
+.req { 
+    color: #ef4444; 
+}
+
+.input-container { 
+    position: relative; 
+    display: flex; 
+    align-items: center; 
+}
+
+.input-icon { 
+    position: absolute; 
+    left: 12px; 
+    color: #9ca3af; 
+    width: 18px; 
+    height: 18px; 
+}
+
+input, select { 
+    width: 100%; 
+    padding: 10px 12px; 
+    border: 1px solid #d1d5db; 
+    border-radius: 8px; 
+    font-size: 13.5px; 
+    outline: none; 
+    transition: border 0.2s; 
+    background-color: #fff; 
+}
+
+input.has-icon, select.has-icon { 
+    padding-left: 38px; 
+}
+
+.field-hint {
+    display: block;
+    font-size: 11.5px;
+    color: #94a3b8;
+    margin-top: 5px;
+    line-height: 1.4;
+}
+
+input:focus, select:focus { 
+    border-color: #3b52a4; 
+    box-shadow: 0 0 0 3px rgba(59, 82, 164, 0.1); 
+}
+
+.location-box { 
+    background-color: #f8fafc; 
+    border: 1px solid #e2e8f0; 
+    border-radius: 10px; 
+    padding: 14px; 
+}
+
+.info-note { 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+    font-size: 12px; 
+    color: #475569; 
+    margin-bottom: 12px; 
+}
+
+.info-note-icon {
+    width: 16px; 
+    height: 16px;
+}
+
+.no-margin-bottom {
+    margin-bottom: 0;
+}
+
+.btn-submit { 
+    width: 100%; 
+    background-color: #1d3557; 
+    color: white; 
+    border: none; 
+    padding: 12px; 
+    border-radius: 8px; 
+    font-size: 15px; 
+    font-weight: 600; 
+    cursor: pointer; 
+    margin-top: 20px; 
+    transition: background 0.2s; 
+}
+
+.btn-submit:hover { 
+    background-color: #152741; 
+}
+
+.login-link { 
+    text-align: center; 
+    margin-top: 16px; 
+    font-size: 13px; 
+    color: #6b7280; 
+}
+
+.login-link a { 
+    color: #1d3557; 
+    text-decoration: none; 
+    font-weight: 700; 
+}
+
+.alert { 
+    padding: 10px 14px; 
+    border-radius: 6px; 
+    font-size: 13px; 
+    margin-bottom: 16px; 
+}
+
+.alert-danger { 
+    background-color: #fef2f2; 
+    color: #991b1b; 
+    border: 1px solid #fecaca; 
+}
+
+.alert-success { 
+    background-color: #f0fdf4; 
+    color: #166534; 
+    border: 1px solid #bbf7d0; 
+}

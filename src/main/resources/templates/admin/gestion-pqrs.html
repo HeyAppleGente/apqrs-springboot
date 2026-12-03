@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de PQRS - Sistema APQRS</title>
+    <link rel="stylesheet" th:href="@{/css/DashAdmin.css}">
+    <link rel="stylesheet" th:href="@{/css/gestionUsuarios.css}">
+    <link rel="stylesheet" th:href="@{/css/dropdowns.css}">
+    <link rel="stylesheet" th:href="@{/css/masterDetail.css}">
+    <link rel="stylesheet" th:href="@{/css/timeline.css}">
+</head>
+<body>
+    <th:block th:replace="~{fragments/layout :: sidebarAdmin('pqrs')}"></th:block>
+    <div class="main-wrapper">
+        <th:block th:replace="~{fragments/layout :: headerAdmin}"></th:block>
+        <main class="content">
+            <div class="page-title-row">
+                <div>
+                    <h1>Gestión de PQRS</h1>
+                    <p class="page-subtitle">Administra solicitudes, quejas, reclamos y sugerencias</p>
+                </div>
+                <a class="btn-outline" th:href="@{/admin/pqrs/plazos}">Configurar Plazos</a>
+            </div>
+
+            <div class="alert alert-success" th:if="${mensaje != null}" th:text="${mensaje}">Ok</div>
+            <div class="alert alert-danger" th:if="${error != null}" th:text="${error}">Error</div>
+
+            <div class="metrics-usuarios">
+                <div class="card"><div class="stat-label">Total PQRS</div><div class="stat-value" th:text="${vista.total}">0</div></div>
+                <div class="card"><div class="stat-label">Pendientes</div><div class="stat-value" th:text="${vista.pendientes}">0</div></div>
+                <div class="card"><div class="stat-label">Resueltas (mes)</div><div class="stat-value stat-value-success" th:text="${vista.resueltasMes}">0</div></div>
+                <div class="card"><div class="stat-label">Vencidas</div><div class="stat-value" th:style="${vista.vencidas > 0} ? 'color:#dc2626;' : 'color:#0f172a;'" th:text="${vista.vencidas}">0</div></div>
+            </div>
+
+            <div class="md-toolbar">
+                <div class="md-search">
+                    <input type="text" id="buscador" placeholder="Buscar por ID, residente o unidad..." oninput="filtrarLista()">
+                </div>
+                <div class="md-filters">
+                    <select id="filtroEstado" onchange="filtrarLista()">
+                        <option value="">Todos los estados</option>
+                        <option value="pendiente">Pendientes</option>
+                        <option value="resuelta">Resueltas</option>
+                        <option value="vencida">Vencidas</option>
+                        <option value="porvencer">Por vencer</option>
+                    </select>
+                    <select id="filtroTipo" onchange="filtrarLista()">
+                        <option value="">Todos los tipos</option>
+                        <option th:each="t : ${tipos}" th:value="${t.nombre}" th:text="${t.nombre}">Tipo</option>
+                    </select>
+                    <span class="md-results-count" id="contadorResultados"></span>
+                </div>
+            </div>
+
+            <div class="md-layout">
+                <div class="md-list" id="listaPqrs">
+                    <div class="md-empty-list" th:if="${#lists.isEmpty(vista.items)}">No hay PQRS radicadas todavía.</div>
+                    <button type="button" class="md-item" th:each="it : ${vista.items}" th:id="${'item-' + it.pqrs.idPqrs}"
+                            th:attr="data-estado=${it.pqrs.resuelta ? 'resuelta' : 'pendiente'},data-tipo=${it.pqrs.tipo.nombre},data-plazo=${it.clasePlazo},data-search=${#strings.toLowerCase(it.pqrs.codigo + ' ' + it.pqrs.usuario.nombreCompleto + ' ' + it.pqrs.usuario.apartamento.unidad + ' ' + it.pqrs.asunto)}"
+                            th:onclick="|seleccionar('${it.pqrs.idPqrs}')|">
+                        <div class="md-item-top">
+                            <span class="md-item-id" th:text="${it.pqrs.codigo}">PQRS-001</span>
+                            <span class="badge-pill" th:classappend="${it.pqrs.resuelta} ? 'badge-propietario' : 'badge-arrendatario'"
+                                  th:text="${it.pqrs.resuelta} ? 'Resuelta' : 'Pendiente'">Estado</span>
+                        </div>
+                        <div class="md-item-date" th:text="${#temporals.format(it.pqrs.fechaRegistro, 'yyyy-MM-dd')}">2026-01-01</div>
+                        <div class="md-item-title" th:text="${it.pqrs.asunto}">Asunto</div>
+                        <div class="md-item-meta" th:text="${it.pqrs.usuario.nombreCompleto + ' - ' + it.pqrs.usuario.apartamento.unidad}">Residente - Unidad</div>
+                        <div class="md-item-tags">
+                            <span class="tipo-tag" th:text="${it.pqrs.tipo.nombre}">Tipo</span>
+                            <span class="plazo-tag" th:if="${it.plazo != null}" th:classappend="${'plazo-' + it.clasePlazoCss}" th:text="${it.textoPlazoCorto}">Vence en 5d</span>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="md-detail-panel">
+                    <div class="md-placeholder" id="placeholder"><p>Selecciona una PQRS para gestionar</p></div>
+
+                    <div class="md-detail" th:each="it : ${vista.items}" th:id="${'detail-' + it.pqrs.idPqrs}">
+                        <div class="md-detail-header">
+                            <h2 th:text="${it.pqrs.codigo + ' · ' + it.pqrs.asunto}">PQRS-001 · Asunto</h2>
+                            <span class="badge-pill" th:classappend="${it.pqrs.resuelta} ? 'badge-propietario' : 'badge-arrendatario'"
+                                  th:text="${it.pqrs.resuelta} ? 'Resuelta' : 'Pendiente'">Estado</span>
+                        </div>
+                        <div class="md-detail-meta">
+                            <span th:text="${it.pqrs.usuario.nombreCompleto + ' · ' + it.pqrs.usuario.apartamento.unidad}">Residente · Unidad</span>
+                            · <span class="trace-badge" th:text="${it.totalDelResidente + ' PQRS en total'}">1 PQRS en total</span>
+                            · <span th:text="${it.pqrs.tipo.nombre}">Tipo</span>
+                            · Radicada: <span th:text="${#temporals.format(it.pqrs.fechaRegistro, 'dd/MM/yyyy HH:mm')}">Fecha</span>
+                        </div>
+
+                        <div class="md-detail-section">
+                            <div class="md-detail-label">Descripción</div>
+                            <div class="md-detail-body" th:text="${it.pqrs.descripcion}">Descripción</div>
+                        </div>
+
+                        <!-- Estado del plazo -->
+                        <div class="plazo-banner" th:if="${it.plazo != null}" th:classappend="${it.claseBannerPlazo}">
+                            <span th:if="${it.plazo.vencida}"
+                                  th:text="${'Plazo vencido hace ' + it.plazo.diasAbs + ' día(s) hábil(es) — venció el ' + it.plazo.fechaLimite}">Vencido</span>
+                            <span th:unless="${it.plazo.vencida}"
+                                  th:text="${'Vence en ' + it.plazo.diasRestantes + ' día(s) hábil(es) (' + it.plazo.fechaLimite + ') — ' + it.plazo.diasPlazo + ' días hábiles de plazo para &quot;' + it.pqrs.tipo.nombre + '&quot;'}">Plazo</span>
+                        </div>
+                        <div class="plazo-banner" th:if="${it.respondidaATiempo != null}" th:classappend="${it.respondidaATiempo} ? 'plazo-a-tiempo' : 'plazo-vencida'">
+                            <span th:text="${it.respondidaATiempo} ? 'Se respondió dentro del plazo' : ('Se respondió fuera del plazo (vencía el ' + it.limiteOriginal + ')')">Resultado</span>
+                        </div>
+
+                        <div class="related-card" th:each="c : ${it.citas}">
+                            <div class="related-card-text">
+                                <strong th:text="${c.tipoCita.nombre + ' — ' + c.fecha + ' a las ' + #temporals.format(c.hora, 'HH:mm')}">Cita</strong>
+                                <span th:text="${c.cancelada ? 'Cancelada' : 'Confirmada'}">Confirmada</span>
+                            </div>
+                        </div>
+
+                        <div class="md-detail-section" th:if="${it.pqrs.resuelta}">
+                            <div class="md-detail-label">Respuesta</div>
+                            <div class="respuesta" th:text="${it.pqrs.respuesta}">Respuesta</div>
+                        </div>
+
+                        <th:block th:unless="${it.pqrs.resuelta}">
+                            <div class="md-detail-section" th:if="${it.tieneCitaActiva}">
+                                <div class="alert alert-success" style="margin-bottom:0;">
+                                    El residente ya agendó una cita para tratar esta PQRS (ver arriba). Cuando la atiendas, responde por escrito aquí abajo para marcarla como resuelta.
+                                </div>
+                            </div>
+                            <div class="md-detail-section">
+                                <div class="md-detail-label">Responder por escrito</div>
+                                <form th:action="@{/admin/pqrs/{id}/responder(id=${it.pqrs.idPqrs})}" method="post">
+                                    <textarea name="respuesta" maxlength="500" placeholder="Escribe la respuesta para el residente..." required></textarea>
+                                    <button type="submit" class="btn-sm" style="margin-top:8px;">Responder</button>
+                                </form>
+                            </div>
+                        </th:block>
+
+                        <details class="timeline-toggle" th:if="${!#lists.isEmpty(it.historial)}">
+                            <summary th:text="${'Ver seguimiento completo (' + #lists.size(it.historial) + ')'}">Ver seguimiento</summary>
+                            <div class="timeline">
+                                <div class="timeline-node">
+                                    <div class="timeline-dot dot-inicio"></div>
+                                    <div class="timeline-node-title">PQRS radicada</div>
+                                    <div class="timeline-node-meta" th:text="${#temporals.format(it.pqrs.fechaRegistro, 'dd/MM/yyyy HH:mm')}">Fecha</div>
+                                </div>
+                                <div class="timeline-node" th:each="s : ${it.historial}">
+                                    <div class="timeline-dot dot-cita"></div>
+                                    <div class="timeline-node-title" th:text="${s.comentario}">Comentario</div>
+                                    <div class="timeline-node-meta" th:text="${#temporals.format(s.fechaRegistro, 'dd/MM/yyyy HH:mm') + ' · ' + s.usuario.nombre}">Fecha · Quién</div>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <th:block th:replace="~{fragments/layout :: scriptDropdown}"></th:block>
+    <script>
+        function seleccionar(id) {
+            document.querySelectorAll('.md-item').forEach(function (el) { el.classList.remove('selected'); });
+            document.querySelectorAll('.md-detail').forEach(function (el) { el.classList.remove('active'); });
+            var item = document.getElementById('item-' + id);
+            var detail = document.getElementById('detail-' + id);
+            if (item) item.classList.add('selected');
+            if (detail) detail.classList.add('active');
+            var placeholder = document.getElementById('placeholder');
+            if (placeholder) placeholder.style.display = 'none';
+        }
+
+        function filtrarLista() {
+            var texto = document.getElementById('buscador').value.toLowerCase();
+            var estado = document.getElementById('filtroEstado').value;
+            var tipo = document.getElementById('filtroTipo').value;
+            var esFiltroPlazo = (estado === 'vencida' || estado === 'porvencer');
+            var visibles = 0;
+            document.querySelectorAll('.md-item').forEach(function (item) {
+                var coincideTexto = item.dataset.search.indexOf(texto) !== -1;
+                var coincideEstado = !estado || (esFiltroPlazo ? item.dataset.plazo === estado : item.dataset.estado === estado);
+                var coincideTipo = !tipo || item.dataset.tipo === tipo;
+                var visible = coincideTexto && coincideEstado && coincideTipo;
+                item.style.display = visible ? 'block' : 'none';
+                if (visible) visibles++;
+            });
+            document.getElementById('contadorResultados').textContent = visibles + ' resultado' + (visibles === 1 ? '' : 's');
+        }
+        filtrarLista();
+    </script>
+</body>
+</html>

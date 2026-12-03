@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Residente - Sistema APQRS</title>
+    <link rel="stylesheet" th:href="@{/css/DashResidente.css}">
+    <link rel="stylesheet" th:href="@{/css/dropdowns.css}">
+</head>
+<body>
+    <th:block th:replace="~{fragments/layout :: sidebarResidente('inicio')}"></th:block>
+
+    <div class="main-wrapper">
+        <th:block th:replace="~{fragments/layout :: headerResidente(${panel.notificaciones})}"></th:block>
+
+        <main class="content">
+            <div class="notif-banner" th:if="${panel.citasNuevas > 0}">
+                <div class="notif-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg></div>
+                <div class="notif-text">
+                    <strong th:text="${panel.citasNuevas == 1 ? 'Administración canceló una de tus citas' : 'Administración canceló ' + panel.citasNuevas + ' de tus citas'}">Administración canceló una cita</strong>
+                    <p>Revisa el detalle en "Mis citas" y agenda un nuevo horario cuando quieras.</p>
+                </div>
+                <a th:href="@{/residente/citas}" class="notif-link">Ver &rarr;</a>
+            </div>
+
+            <div class="welcome-banner">
+                <div class="banner-text">
+                    <p class="banner-greeting" th:text="${panel.saludo}">Buenos días</p>
+                    <h2 class="banner-name" th:text="${usuarioActual.nombreCompleto}">Nombre</h2>
+                    <p class="banner-meta" th:text="${panel.ubicacion}">Torre · Apto</p>
+                    <div class="banner-actions">
+                        <a th:href="@{/residente/pqrs/nueva}" class="btn-banner btn-banner-primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg> Nueva PQRS</a>
+                        <a th:href="@{/residente/citas/agendar}" class="btn-banner btn-banner-secondary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line></svg> Agendar cita</a>
+                    </div>
+                </div>
+                <div class="banner-blob"></div>
+            </div>
+
+            <div class="metrics-resident">
+                <div class="card">
+                    <div class="card-stat"><div class="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg></div><div class="stat-value" th:text="${panel.totalPqrs}">0</div></div>
+                    <div class="stat-label">Total Enviadas</div>
+                </div>
+                <div class="card">
+                    <div class="card-stat"><div class="stat-icon stat-icon-warning"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div><div class="stat-value" th:text="${panel.enProceso}">0</div></div>
+                    <div class="stat-label">En Proceso</div>
+                </div>
+                <div class="card">
+                    <div class="card-stat"><div class="stat-icon stat-icon-success"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg></div><div class="stat-value" th:text="${panel.resueltas}">0</div></div>
+                    <div class="stat-label">Resueltas</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div>
+                    <div class="section-header">
+                        <h3 class="section-title">Mis PQRS Recientes</h3>
+                        <a th:href="@{/residente/pqrs}" class="link-ver-todas">Ver todas &rarr;</a>
+                    </div>
+                    <div class="empty-card" th:if="${#lists.isEmpty(panel.recientes)}">Aún no has radicado ninguna PQRS.</div>
+                    <div class="table-card" th:unless="${#lists.isEmpty(panel.recientes)}">
+                        <table class="pqrs-table">
+                            <thead><tr><th>ID</th><th>Tipo</th><th>Asunto</th><th>Fecha</th><th>Estado</th></tr></thead>
+                            <tbody>
+                                <tr th:each="q : ${panel.recientes}">
+                                    <td class="cell-id" th:text="${q.codigo}">PQRS-001</td>
+                                    <td th:text="${q.tipo.nombre}">Tipo</td>
+                                    <td class="cell-asunto" th:text="${q.asunto}">Asunto</td>
+                                    <td th:text="${#temporals.format(q.fechaRegistro, 'yyyy-MM-dd')}">2026-01-01</td>
+                                    <td><span class="badge-pill" th:classappend="${q.resuelta} ? 'badge-resuelto' : 'badge-proceso'"
+                                              th:text="${q.resuelta} ? 'Resuelto' : 'En Proceso'">En Proceso</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="right-panel">
+                    <div>
+                        <h3 class="section-title">Próxima Cita</h3>
+                        <div class="appointment-card" th:if="${panel.proximaCita != null}">
+                            <div class="appt-date" th:text="${panel.proximaCita.fecha}">2026-01-01</div>
+                            <div class="appt-time" th:text="${#temporals.format(panel.proximaCita.hora, 'HH:mm') + ' — ' + panel.proximaCita.tipoCita.nombre}">09:00 — Tipo</div>
+                            <div class="appt-meta">
+                                <span class="badge-pill badge-resuelto">Confirmada</span>
+                            </div>
+                        </div>
+                        <div class="appointment-card appointment-empty" th:if="${panel.proximaCita == null}">No tienes citas próximas. <a th:href="@{/residente/citas/agendar}" style="font-weight:600;">Agenda una &rarr;</a></div>
+                        <a th:href="@{/residente/citas}" class="btn-block-outline">Ver mis citas &rarr;</a>
+                    </div>
+                    <div>
+                        <h3 class="section-title">Avisos</h3>
+                        <div class="notice-list">
+                            <div class="notice-card" th:if="${panel.enProceso > 0}">
+                                <h4 th:text="${panel.enProceso + ' PQRS en proceso'}">1 PQRS en proceso</h4>
+                                <p>Nuestro equipo de administración las está revisando.</p>
+                            </div>
+                            <div class="notice-card notice-ok" th:if="${panel.enProceso == 0}">
+                                <h4>Estás al día</h4>
+                                <p>No tienes PQRS en proceso en este momento.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <th:block th:replace="~{fragments/layout :: scriptDropdown}"></th:block>
+</body>
+</html>

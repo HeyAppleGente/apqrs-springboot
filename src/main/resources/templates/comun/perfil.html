@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil - APQRS</title>
+    <link rel="stylesheet" th:href="@{/css/formResidente.css}">
+</head>
+<body>
+    <div class="wrap">
+        <div class="topbar">
+            <a th:href="@{/}">&larr; Volver al panel</a>
+        </div>
+        <div class="card">
+            <h1>Mi Perfil</h1>
+            <p class="sub">
+                <span th:text="${usuarioActual.rolEtiqueta}">Residente</span>
+                <span th:if="${!usuarioActual.admin}" th:text="${' · ' + usuarioActual.apartamento.unidad}"> · Torre 1 - Apto 101</span>
+            </p>
+            <div class="alert alert-success" th:if="${mensaje != null}" th:text="${mensaje}">Ok</div>
+            <div class="alert alert-danger" th:if="${error != null}" th:text="${error}">Error</div>
+            <div class="detail-grid">
+                <div><span class="detail-label">Nombre completo</span><span class="detail-value" th:text="${usuarioActual.nombreCompleto}">Nombre</span></div>
+                <div><span class="detail-label">Documento</span><span class="detail-value" th:text="${usuarioActual.documento}">123</span></div>
+                <div><span class="detail-label">Correo</span><span class="detail-value" th:text="${usuarioActual.correo}">correo</span></div>
+                <div><span class="detail-label">Rol</span><span class="detail-value" th:text="${usuarioActual.rolEtiqueta}">Rol</span></div>
+            </div>
+        </div>
+        <div class="card">
+            <h2 class="section-mini-title">Actualizar datos</h2>
+            <form method="post" th:action="@{/perfil}">
+                <div class="form-group">
+                    <label for="telefono">Teléfono</label>
+                    <input type="text" id="telefono" name="telefono" th:value="${usuarioActual.telefono}" maxlength="45">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nuevaPassword">Nueva contraseña (opcional)</label>
+                        <input type="password" id="nuevaPassword" name="nuevaPassword" placeholder="Déjalo en blanco para no cambiarla" autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmarPassword">Confirmar contraseña</label>
+                        <input type="password" id="confirmarPassword" name="confirmarPassword" autocomplete="new-password">
+                    </div>
+                </div>
+                <button type="submit" class="btn">Guardar cambios</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

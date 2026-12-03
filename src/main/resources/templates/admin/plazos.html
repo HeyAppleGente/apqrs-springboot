@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurar Plazos - APQRS</title>
+    <link rel="stylesheet" th:href="@{/css/formResidente.css}">
+</head>
+<body>
+    <div class="wrap">
+        <div class="topbar"><a th:href="@{/admin/pqrs}">&larr; Volver a Gestión de PQRS</a></div>
+        <div class="card">
+            <h1>Configurar Plazos de Atención</h1>
+            <p class="sub">Días hábiles que tiene administración para responder cada tipo de PQRS antes de que se marque como vencida. Por defecto, 15 días hábiles (el estándar más usado en Colombia para peticiones, quejas y reclamos).</p>
+            <div class="alert alert-success" th:if="${mensaje != null}" th:text="${mensaje}">Ok</div>
+            <form method="post" th:action="@{/admin/pqrs/plazos}">
+                <div class="form-group" th:each="t : ${tipos}">
+                    <label th:for="${'dias_' + t.idTipoPqrs}" th:text="${t.nombre}">Petición</label>
+                    <input type="number" min="1" max="90" th:id="${'dias_' + t.idTipoPqrs}" th:name="${'dias_' + t.idTipoPqrs}" th:value="${t.diasPlazo}" required>
+                    <span class="field-hint">días hábiles (lunes a viernes)</span>
+                </div>
+                <button type="submit" class="btn">Guardar plazos</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

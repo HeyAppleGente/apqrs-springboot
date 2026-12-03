@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso denegado - Sistema APQRS</title>
+    <link rel="stylesheet" th:href="@{/css/Style.css}">
+</head>
+<body>
+    <div class="login-card">
+        <div class="icon-wrap" style="background:#f1f5f9;"><svg viewBox="0 0 24 24" fill="none" stroke="#1e3a8a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                <line x1="8" y1="11" x2="14" y2="11"/>
+            </svg></div>
+        <h1>Acceso denegado</h1>
+        <p class="subtitle">Error 403</p>
+        <p class="hint-msg">No tienes permiso para ver esta página.</p>
+        <a th:href="@{/}" class="btn-login" style="display:block; text-decoration:none; text-align:center; box-sizing:border-box;">Volver al inicio</a>
+    </div>
+</body>
+</html>

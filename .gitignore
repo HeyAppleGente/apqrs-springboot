@@ -1,0 +1,8 @@
+target/
+.idea/
+*.iml
+.vscode/
+*.log
+# Nunca subas claves reales
+.env
+application-local.properties

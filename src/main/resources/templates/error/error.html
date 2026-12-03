@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>No se pudo completar la solicitud - Sistema APQRS</title>
+    <link rel="stylesheet" th:href="@{/css/Style.css}">
+</head>
+<body>
+    <div class="login-card">
+        <div class="icon-wrap" style="background:#f1f5f9;"><svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg></div>
+        <h1>No se pudo completar la solicitud</h1>
+        <p class="subtitle">Error inesperado</p>
+        <p class="hint-msg">Ocurrió un problema al procesar tu solicitud.</p>
+        <a th:href="@{/}" class="btn-login" style="display:block; text-decoration:none; text-align:center; box-sizing:border-box;">Volver al inicio</a>
+    </div>
+</body>
+</html>

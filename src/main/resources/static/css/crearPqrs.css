@@ -1,0 +1,49 @@
+/* Estilos del formulario "Nueva PQRS", pensado para vivir dentro de .content
+   (que ya trae el sidebar + top-header de DashResidente.css). No se tocan
+   reglas globales de body/* para no romper ese layout. */
+
+.form-card-wrap { max-width: 640px; }
+
+.form-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 32px;
+}
+
+.form-card label {
+    display: block;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+}
+
+.form-card .form-group { margin-bottom: 18px; }
+
+.form-card select,
+.form-card input[type="text"],
+.form-card input[type="date"],
+.form-card textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-family: inherit;
+}
+
+.form-card textarea { min-height: 110px; resize: vertical; }
+
+.form-card .btn {
+    background: #1e3a8a;
+    color: #fff;
+    border: none;
+    padding: 13px 18px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    font-size: 1rem;
+}
+.form-card .btn:hover { background: #1d4ed8; }

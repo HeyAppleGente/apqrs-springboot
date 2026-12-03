@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Citas - Sistema APQRS</title>
+    <link rel="stylesheet" th:href="@{/css/DashAdmin.css}">
+    <link rel="stylesheet" th:href="@{/css/gestionUsuarios.css}">
+    <link rel="stylesheet" th:href="@{/css/calendarioCitas.css}">
+    <link rel="stylesheet" th:href="@{/css/dropdowns.css}">
+    <link rel="stylesheet" th:href="@{/css/timeline.css}">
+</head>
+<body>
+    <th:block th:replace="~{fragments/layout :: sidebarAdmin('citas')}"></th:block>
+    <div class="main-wrapper">
+        <th:block th:replace="~{fragments/layout :: headerAdmin}"></th:block>
+        <main class="content">
+            <div class="page-title-row">
+                <div>
+                    <h1>Control de Citas Presenciales</h1>
+                    <p class="page-subtitle">Los residentes agendan según la disponibilidad que tú configuras. Aquí las consultas, marcas asistencia y, si es necesario, las cancelas</p>
+                </div>
+                <div class="page-title-actions">
+                    <a class="btn-outline" th:href="@{/admin/citas/calendario}">Ver Calendario</a>
+                    <a class="btn-primary" th:href="@{/admin/citas/disponibilidad}">Configurar Disponibilidad</a>
+                </div>
+            </div>
+
+            <div class="alert alert-success" th:if="${mensaje != null}" th:text="${mensaje}">Ok</div>
+            <div class="alert alert-danger" th:if="${error != null}" th:text="${error}">Error</div>
+
+            <div class="metrics-usuarios metrics-tres-columnas">
+                <div class="card"><div class="stat-label">Citas Hoy</div><div class="stat-value" th:text="${#lists.size(resumen.hoy)}">0</div></div>
+                <div class="card"><div class="stat-label">Esta Semana</div><div class="stat-value" th:text="${resumen.totalSemana}">0</div></div>
+                <div class="card"><div class="stat-label">Tasa Asistencia</div><div class="stat-value stat-value-success" th:text="${resumen.tasaAsistencia + '%'}">100%</div></div>
+            </div>
+
+            <div class="tabs-bar">
+                <a class="tab-link" th:classappend="${tab == 'hoy'} ? 'active'" th:href="@{/admin/citas(tab='hoy')}">Hoy</a>
+                <a class="tab-link" th:classappend="${tab == 'proximas'} ? 'active'" th:href="@{/admin/citas(tab='proximas')}">Próximas Citas</a>
+                <a class="tab-link" th:classappend="${tab == 'horario'} ? 'active'" th:href="@{/admin/citas(tab='horario')}">Horario Semanal</a>
+            </div>
+
+            <!-- ================= TAB HOY ================= -->
+            <div class="calendar-card" th:if="${tab == 'hoy'}">
+                <h2 class="day-title">Línea de Tiempo - Hoy</h2>
+                <p class="page-subtitle" style="margin-bottom:20px;" th:text="${@fmt.fechaLarga(T(java.time.LocalDate).now())}">Fecha</p>
+
+                <p class="empty-state" th:if="${#lists.isEmpty(resumen.hoy)}">Ningún residente tiene citas agendadas para hoy.</p>
+                <div class="alert alert-success" style="margin-top:0;" th:if="${#lists.isEmpty(resumen.hoy) and !#lists.isEmpty(resumen.proximas)}">
+                    <span th:text="${'Tienes ' + @fmt.plural(#lists.size(resumen.proximas), 'cita próxima') + ' para otros días.'}">Tienes citas</span>
+                    <a th:href="@{/admin/citas(tab='proximas')}" style="font-weight:700;">Ver Próximas Citas &rarr;</a>
+                </div>
+
+                <div class="agenda-timeline" th:unless="${#lists.isEmpty(resumen.hoy)}">
+                    <div class="agenda-item" th:each="c : ${resumen.hoy}">
+                        <div class="agenda-time-circle" th:text="${#temporals.format(c.hora, 'HH:mm')}">09:00</div>
+                        <div class="agenda-line"></div>
+                        <div class="agenda-body">
+                            <div class="agenda-top">
+                                <div>
+                                    <strong th:text="${c.usuario.nombreCompleto}">Residente</strong>
+                                    <div class="agenda-unidad" th:text="${c.usuario.apartamento.unidad}">Torre - Apto</div>
+                                </div>
+                                <span class="badge-pill badge-propietario">Confirmada</span>
+                            </div>
+                            <div class="agenda-location">Oficina de Administración</div>
+                            <div class="agenda-motivo"><strong>Motivo:</strong> <span th:text="${c.observaciones}">Motivo</span></div>
+                            <div class="pqrs-link" th:if="${c.pqrs != null}" th:text="${'Vinculado a PQRS: &quot;' + c.pqrs.asunto + '&quot;'}">Vinculado a PQRS</div>
+
+                            <div class="agenda-actions" th:if="${c.asistencia == null}">
+                                <form method="post" th:action="@{/admin/citas/{id}/asistencia(id=${c.idCitas})}" class="inline-cancel">
+                                    <input type="hidden" name="valor" value="Asistio"><input type="hidden" name="tab" value="hoy">
+                                    <button type="submit" class="btn-confirm">✓ Confirmar Asistencia</button>
+                                </form>
+                                <form method="post" th:action="@{/admin/citas/{id}/asistencia(id=${c.idCitas})}" class="inline-cancel">
+                                    <input type="hidden" name="valor" value="Inasistencia"><input type="hidden" name="tab" value="hoy">
+                                    <button type="submit" class="btn-outline">✕ Marcar Inasistencia</button>
+                                </form>
+                            </div>
+                            <span class="badge-pill" th:if="${c.asistencia != null}" th:classappend="${c.asistencia == 'Asistio'} ? 'badge-propietario' : 'badge-cancelada'"
+                                  th:text="${c.asistencia == 'Asistio'} ? 'Asistió' : 'No asistió'">Asistencia</span>
+
+                            <th:block th:with="hist=${historial.get(c.idCitas)}">
+                                <details class="timeline-toggle" th:if="${hist != null}">
+                                    <summary th:text="${'Ver seguimiento (' + #lists.size(hist) + ')'}">Ver seguimiento</summary>
+                                    <div class="timeline">
+                                        <div class="timeline-node" th:each="s : ${hist}">
+                                            <div class="timeline-dot dot-cita"></div>
+                                            <div class="timeline-node-meta" th:text="${#temporals.format(s.fechaRegistro, 'dd/MM/yyyy HH:mm')}">Fecha</div>
+                                            <div class="timeline-node-body" th:text="${s.comentario}">Comentario</div>
+                                        </div>
+                                    </div>
+                                </details>
+                            </th:block>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= TAB PRÓXIMAS ================= -->
+            <div class="calendar-card" th:if="${tab == 'proximas'}">
+                <h2 class="day-title">Próximas Citas</h2>
+                <p class="empty-state" th:if="${#lists.isEmpty(resumen.proximas)}">Todavía no hay citas próximas. Los residentes las agendan desde su panel.</p>
+                <table class="usuarios-table" th:unless="${#lists.isEmpty(resumen.proximas)}">
+                    <thead><tr><th>Fecha</th><th>Hora</th><th>Residente</th><th>Tipo</th><th>Motivo</th><th>Acciones</th></tr></thead>
+                    <tbody>
+                        <tr th:each="c : ${resumen.proximas}">
+                            <td th:text="${c.fecha}">2026-01-01</td>
+                            <td th:text="${#temporals.format(c.hora, 'HH:mm')}">09:00</td>
+                            <td class="cell-nombre">
+                                <span th:text="${c.usuario.nombreCompleto}">Residente</span>
+                            </td>
+                            <td th:text="${c.tipoCita.nombre}">Tipo</td>
+                            <td class="cell-muted" th:text="${c.observaciones}">Motivo</td>
+                            <td>
+                                <div class="row-actions">
+                                    <form method="post" th:action="@{/admin/citas/{id}/cancelar(id=${c.idCitas})}" class="inline-cancel" onsubmit="return confirm('¿Cancelar esta cita?');">
+                                        <input type="hidden" name="tab" value="proximas">
+                                        <button type="submit" title="Cancelar" style="background:none;border:none;color:#b91c1c;cursor:pointer;">Cancelar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ================= TAB HORARIO ================= -->
+            <div class="calendar-card" th:if="${tab == 'horario'}">
+                <h2 class="day-title">Horario Semanal</h2>
+                <p class="page-subtitle" style="margin-bottom:20px;">Esta es la disponibilidad que ven los residentes al agendar sus citas.</p>
+                <div class="horario-resumen">
+                    <div class="horario-item"><span class="detail-label">Horario de atención</span>
+                        <span class="detail-value" th:text="${#temporals.format(config.horaInicio, 'HH:mm') + ' - ' + #temporals.format(config.horaFin, 'HH:mm')}">08:00 - 17:00</span></div>
+                    <div class="horario-item"><span class="detail-label">Duración de cada cupo</span>
+                        <span class="detail-value" th:text="${config.duracionSlotMinutos + ' minutos'}">30 minutos</span></div>
+                    <div class="horario-item"><span class="detail-label">Días laborales</span>
+                        <span class="detail-value" th:text="${config.diasLaboralesTexto}">Lunes, Martes</span></div>
+                </div>
+                <a class="btn-primary" style="margin-top:20px;" th:href="@{/admin/citas/disponibilidad}">Configurar Disponibilidad</a>
+            </div>
+        </main>
+    </div>
+    <th:block th:replace="~{fragments/layout :: scriptDropdown}"></th:block>
+</body>
+</html>

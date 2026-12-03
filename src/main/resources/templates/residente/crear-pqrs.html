@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva PQRS - Sistema APQRS</title>
+    <link rel="stylesheet" th:href="@{/css/DashResidente.css}">
+    <link rel="stylesheet" th:href="@{/css/dropdowns.css}">
+    <link rel="stylesheet" th:href="@{/css/masterDetail.css}">
+    <link rel="stylesheet" th:href="@{/css/crearPqrs.css}">
+</head>
+<body>
+    <th:block th:replace="~{fragments/layout :: sidebarResidente('pqrs')}"></th:block>
+    <div class="main-wrapper">
+        <th:block th:replace="~{fragments/layout :: headerResidente(null)}"></th:block>
+        <main class="content">
+            <div class="page-title-row">
+                <div>
+                    <h1>Nueva PQRS</h1>
+                    <p class="page-subtitle">Petición, Queja, Reclamo o Sugerencia</p>
+                </div>
+                <a class="btn-outline" th:href="@{/residente/pqrs}">Ver mis PQRS</a>
+            </div>
+
+            <div class="alert alert-danger" th:if="${error != null}" th:text="${error}">Error</div>
+
+            <div class="form-card-wrap">
+                <div class="form-card">
+                    <form th:action="@{/residente/pqrs}" th:object="${form}" method="post">
+                        <div class="form-group">
+                            <label>Tipo <span style="color:#dc2626">*</span></label>
+                            <select name="tipoPqrs" required>
+                                <option value="" disabled th:selected="${form.tipoPqrs == null}">Selecciona el tipo...</option>
+                                <option th:each="t : ${tipos}" th:value="${t.idTipoPqrs}" th:text="${t.nombre}"
+                                        th:selected="${form.tipoPqrs != null and form.tipoPqrs == t.idTipoPqrs}">Petición</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Asunto <span style="color:#dc2626">*</span></label>
+                            <input type="text" name="asunto" th:value="*{asunto}" maxlength="90" placeholder="Ej. Ruido excesivo en el apartamento 302" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Descripción <span style="color:#dc2626">*</span></label>
+                            <textarea name="descripcion" maxlength="500" placeholder="Describe con el mayor detalle posible..." required th:text="*{descripcion}"></textarea>
+                        </div>
+                        <button type="submit" class="btn">Enviar PQRS</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+    <th:block th:replace="~{fragments/layout :: scriptDropdown}"></th:block>
+</body>
+</html>

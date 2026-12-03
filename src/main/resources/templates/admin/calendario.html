@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda de Citas - APQRS</title>
+    <link rel="stylesheet" th:href="@{/css/DashAdmin.css}">
+    <link rel="stylesheet" th:href="@{/css/calendarioCitas.css}">
+    <link rel="stylesheet" th:href="@{/css/dropdowns.css}">
+</head>
+<body>
+    <th:block th:replace="~{fragments/layout :: sidebarAdmin('citas')}"></th:block>
+    <div class="main-wrapper">
+        <th:block th:replace="~{fragments/layout :: headerAdmin}"></th:block>
+        <main class="content">
+            <div class="page-title-row">
+                <div>
+                    <h1>Agenda de Citas</h1>
+                    <p class="page-subtitle">Los residentes agendan en los cupos que tú configuraste. Aquí ves cómo se va llenando la agenda.</p>
+                </div>
+                <div class="page-title-actions">
+                    <a class="btn-outline" th:href="@{/admin/citas}">Ver lista de citas</a>
+                    <a class="btn-primary" th:href="@{/admin/citas/disponibilidad}">Configurar Disponibilidad</a>
+                </div>
+            </div>
+
+            <div class="alert alert-success" th:if="${mensaje != null}" th:text="${mensaje}">Ok</div>
+            <div class="alert alert-danger" th:if="${error != null}" th:text="${error}">Error</div>
+
+            <!-- ============ VISTA MES ============ -->
+            <div class="calendar-card" th:unless="${vistaDia}">
+                <div class="calendar-nav">
+                    <a class="btn-outline" th:href="@{/admin/citas/calendario(mes=${mesAnterior})}">&larr;</a>
+                    <h2 th:text="${@fmt.nombreMes(mes)}">Noviembre 2026</h2>
+                    <a class="btn-outline" th:href="@{/admin/citas/calendario(mes=${mesSiguiente})}">&rarr;</a>
+                </div>
+                <div class="calendar-grid calendar-weekdays">
+                    <div>Dom</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div>
+                </div>
+                <div class="calendar-grid">
+                    <div class="calendar-cell empty" th:each="i : ${#numbers.sequence(1, offsetInicial)}" th:if="${offsetInicial > 0}"></div>
+                    <th:block th:each="dia : ${#numbers.sequence(1, mes.lengthOfMonth())}">
+                        <th:block th:with="fechaCelda=${mes.atDay(dia)}, cantidad=${citasPorDia.get(dia)}">
+                            <!-- Día no laboral: apagado -->
+                            <div class="calendar-cell past" th:unless="${config.esDiaLaboral(fechaCelda.dayOfWeek.value)}">
+                                <span class="day-number" th:text="${dia}">1</span>
+                            </div>
+                            <a class="calendar-cell" th:classappend="${fechaCelda.isEqual(hoy)} ? 'today'"
+                               th:if="${config.esDiaLaboral(fechaCelda.dayOfWeek.value)}"
+                               th:href="@{/admin/citas/dia(fecha=${fechaCelda})}">
+                                <span class="day-number" th:text="${dia}">1</span>
+                                <span class="day-badge" th:if="${cantidad != null}" th:text="${@fmt.plural(cantidad, 'cita')}">1 cita</span>
+                            </a>
+                        </th:block>
+                    </th:block>
+                </div>
+            </div>
+
+            <!-- ============ VISTA DÍA ============ -->
+            <th:block th:if="${vistaDia}">
+                <a class="link-volver" th:href="@{/admin/citas/calendario(mes=${mesDeVuelta})}">&larr; Volver al calendario</a>
+                <div class="calendar-card">
+                    <h2 class="day-title" th:text="${@fmt.fechaLarga(fecha)}">Fecha</h2>
+                    <p class="page-subtitle" th:if="${diaLaboral}" th:text="${cuposOcupados + ' de ' + totalCupos + ' cupos ocupados'}">3 de 18 cupos ocupados</p>
+                    <p class="empty-state" th:unless="${diaLaboral}">Este día no es laboral según la disponibilidad configurada: los residentes no pueden agendar.</p>
+                    <p class="empty-state" th:if="${diaLaboral and #lists.isEmpty(citasDelDia)}">Ningún residente ha agendado cita este día.</p>
+
+                    <div class="day-timeline" th:unless="${#lists.isEmpty(citasDelDia)}">
+                        <div class="timeline-item" th:each="c : ${citasDelDia}" th:classappend="${c.cancelada} ? 'cancelada'">
+                            <div class="timeline-hora" th:text="${#temporals.format(c.hora, 'HH:mm')}">09:00</div>
+                            <div class="timeline-info">
+                                <strong th:text="${c.usuario.nombreCompleto + ' · ' + c.usuario.apartamento.unidad}">Residente · Unidad</strong>
+                                <p th:text="${c.tipoCita.nombre + ' — ' + c.observaciones}">Tipo — Motivo</p>
+                                <span class="badge-pill badge-cancelada" th:if="${c.cancelada}" th:text="${c.respuesta}">Cancelada</span>
+                                <div class="timeline-actions" th:unless="${c.cancelada}">
+                                    <form class="timeline-inline-form" method="post" th:action="@{/admin/citas/{id}/cancelar(id=${c.idCitas})}"
+                                          onsubmit="return confirm('¿Cancelar esta cita? El residente recibirá el aviso en su panel.');">
+                                        <input type="hidden" name="volverADia" th:value="${fecha}">
+                                        <button type="submit" class="link-danger">Cancelar</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </th:block>
+        </main>
+    </div>
+    <th:block th:replace="~{fragments/layout :: scriptDropdown}"></th:block>
+</body>
+</html>

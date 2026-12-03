@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayuda - APQRS</title>
+    <link rel="stylesheet" th:href="@{/css/formResidente.css}">
+</head>
+<body>
+    <div class="wrap">
+        <div class="topbar"><a th:href="@{/}">&larr; Volver al panel</a></div>
+        <div class="card">
+            <h1>Ayuda</h1>
+            <p class="sub">Preguntas frecuentes</p>
+
+            <div class="detail-grid" style="grid-template-columns: 1fr; gap: 16px;" th:if="${usuarioActual.admin}">
+                <div><span class="detail-label">¿Cómo agendo una cita?</span><span class="detail-value">Tú no las agendas: los residentes eligen un horario libre según tu disponibilidad. Tú las consultas en "Control de Citas", marcas asistencia y, en un caso excepcional, puedes cancelarlas.</span></div>
+                <div><span class="detail-label">¿Cómo defino cuándo pueden agendar?</span><span class="detail-value">En "Configurar Disponibilidad", dentro de Control de Citas: días laborales, hora de inicio y fin, y duración de cada cupo. Los residentes solo ven esos cupos.</span></div>
+                <div><span class="detail-label">¿Cómo doy de alta un residente?</span><span class="detail-value">En "Usuarios y Unidades" → botón "Nuevo Residente".</span></div>
+            </div>
+
+            <div class="detail-grid" style="grid-template-columns: 1fr; gap: 16px;" th:unless="${usuarioActual.admin}">
+                <div><span class="detail-label">¿Cómo radico una PQRS?</span><span class="detail-value">Desde tu panel, botón "Nueva PQRS".</span></div>
+                <div><span class="detail-label">¿Cómo agendo una cita?</span><span class="detail-value">En "Mis citas" pulsa "Agendar cita", elige un día disponible y un horario libre. Queda confirmada al instante. Puedes reprogramarla o cancelarla hasta 2 horas antes.</span></div>
+                <div><span class="detail-label">¿Olvidaste tu contraseña?</span><span class="detail-value">Usa "¿Olvidaste tu contraseña?" en la pantalla de inicio de sesión.</span></div>
+            </div>
+            <p class="hint" style="margin-top:24px;">¿Necesitas algo más? Escríbele directamente a administración desde una nueva PQRS de tipo "Petición".</p>
+        </div>
+    </div>
+</body>
+</html>

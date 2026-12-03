@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurar Disponibilidad - APQRS</title>
+    <link rel="stylesheet" th:href="@{/css/formResidente.css}">
+</head>
+<body>
+    <div class="wrap">
+        <div class="topbar"><a th:href="@{/admin/citas(tab='horario')}">&larr; Volver a Control de Citas</a></div>
+        <div class="card">
+            <h1>Configurar Disponibilidad</h1>
+            <p class="sub">Define el horario de atención y los cupos disponibles para agendar citas.</p>
+            <div class="alert alert-danger" th:if="${error != null}" th:text="${error}">Error</div>
+            <form method="post" th:action="@{/admin/citas/disponibilidad}">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="horaInicio">Hora de inicio</label>
+                        <input type="time" id="horaInicio" name="horaInicio" th:value="${#temporals.format(config.horaInicio, 'HH:mm')}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="horaFin">Hora de fin</label>
+                        <input type="time" id="horaFin" name="horaFin" th:value="${#temporals.format(config.horaFin, 'HH:mm')}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="duracionSlot">Duración de cada cupo (minutos)</label>
+                        <select id="duracionSlot" name="duracionSlot">
+                            <option th:each="m : ${ {15, 30, 45, 60} }" th:value="${m}" th:text="${m + ' minutos'}"
+                                    th:selected="${config.duracionSlotMinutos == m}">30 minutos</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Días laborales</label>
+                    <div class="dias-checklist">
+                        <label class="dia-check" th:each="d : ${#numbers.sequence(1, 7)}">
+                            <input type="checkbox" name="dias" th:value="${d}" th:checked="${config.esDiaLaboral(d)}">
+                            <span th:text="${T(com.apqrs.entity.ConfiguracionAgenda).NOMBRES_DIAS[d]}">Lunes</span>
+                        </label>
+                    </div>
+                </div>
+                <button type="submit" class="btn">Guardar disponibilidad</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
