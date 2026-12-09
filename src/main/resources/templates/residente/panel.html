@@ -6,6 +6,7 @@
     <title>Panel Residente - Sistema APQRS</title>
     <link rel="stylesheet" th:href="@{/css/DashResidente.css}">
     <link rel="stylesheet" th:href="@{/css/dropdowns.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
     <th:block th:replace="~{fragments/layout :: sidebarResidente('inicio')}"></th:block>
@@ -63,11 +64,11 @@
                             <thead><tr><th>ID</th><th>Tipo</th><th>Asunto</th><th>Fecha</th><th>Estado</th></tr></thead>
                             <tbody>
                                 <tr th:each="q : ${panel.recientes}">
-                                    <td class="cell-id" th:text="${q.codigo}">PQRS-001</td>
-                                    <td th:text="${q.tipo.nombre}">Tipo</td>
-                                    <td class="cell-asunto" th:text="${q.asunto}">Asunto</td>
-                                    <td th:text="${#temporals.format(q.fechaRegistro, 'yyyy-MM-dd')}">2026-01-01</td>
-                                    <td><span class="badge-pill" th:classappend="${q.resuelta} ? 'badge-resuelto' : 'badge-proceso'"
+                                    <td data-label="ID" class="cell-id" th:text="${q.codigo}">PQRS-001</td>
+                                    <td data-label="Tipo" th:text="${q.tipo.nombre}">Tipo</td>
+                                    <td data-label="Asunto" class="cell-asunto" th:text="${q.asunto}">Asunto</td>
+                                    <td data-label="Fecha" th:text="${#temporals.format(q.fechaRegistro, 'yyyy-MM-dd')}">2026-01-01</td>
+                                    <td data-label="Estado"><span class="badge-pill" th:classappend="${q.resuelta} ? 'badge-resuelto' : 'badge-proceso'"
                                               th:text="${q.resuelta} ? 'Resuelto' : 'En Proceso'">En Proceso</span></td>
                                 </tr>
                             </tbody>

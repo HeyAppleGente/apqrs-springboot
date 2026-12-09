@@ -1,10 +1,10 @@
-package com.apqrs.entity;
+package com.apqrs.model;
 
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-/** Un apartamento pertenece a un bloque . */
+/** Un apartamento pertenece a un bloque (relación muchos-a-uno). */
 @Entity
 @Table(name = "Apartamento")
 @Getter @Setter

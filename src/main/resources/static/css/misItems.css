@@ -1,33 +1,33 @@
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
-body { min-height: 100vh; background: linear-gradient(180deg, #f8fafc 0%, #eef1f6 100%); padding: 32px; }
-.wrap { max-width: 800px; margin: 0 auto; }
-.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+body { min-height: 100vh; background: linear-gradient(180deg, #f8fafc 0%, #eef1f6 100%); padding: 2rem; }
+.wrap { max-width: 50rem; margin: 0 auto; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
 .topbar a { color: #1e3a8a; text-decoration: none; font-weight: 600; }
-.card { background: #fff; border-radius: 16px; box-shadow: 0 10px 30px rgba(15,23,42,0.08); padding: 32px; margin-bottom: 16px; }
-h1 { font-size: 1.5rem; color: #0f172a; margin-bottom: 16px; }
-.alert { padding: 12px 14px; border-radius: 10px; margin-bottom: 18px; font-size: 0.9rem; }
+.card { background: #fff; border-radius: 1rem; box-shadow: 0 10px 30px rgba(15,23,42,0.08); padding: 2rem; margin-bottom: 1rem; }
+h1 { font-size: 1.5rem; color: #0f172a; margin-bottom: 1rem; }
+.alert { padding: 0.75rem 0.875rem; border-radius: 0.625rem; margin-bottom: 1.125rem; font-size: 0.9rem; }
 .alert-danger { background: #fee2e2; color: #991b1b; }
 .alert-success { background: #dcfce7; color: #166534; }
-.item { border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; margin-bottom: 14px; }
-.item h3 { font-size: 1.05rem; color: #0f172a; margin-bottom: 4px; }
-.meta { color: #64748b; font-size: 0.82rem; margin-bottom: 10px; }
-.desc { color: #334155; font-size: 0.92rem; margin-bottom: 10px; }
-.badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+.item { border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 1.125rem; margin-bottom: 0.875rem; }
+.item h3 { font-size: 1.05rem; color: #0f172a; margin-bottom: 0.25rem; }
+.meta { color: #64748b; font-size: 0.82rem; margin-bottom: 0.625rem; }
+.desc { color: #334155; font-size: 0.92rem; margin-bottom: 0.625rem; }
+.badge { display: inline-block; padding: 0.1875rem 0.625rem; border-radius: 62.4375rem; font-size: 0.78rem; font-weight: 600; }
 .badge-pendiente { background: #fef9c3; color: #854d0e; }
 .badge-respondida { background: #dcfce7; color: #166534; }
-.respuesta { background: #f1f5f9; border-radius: 10px; padding: 12px 14px; margin-top: 10px; font-size: 0.9rem; color: #0f172a; }
-.empty { color: #64748b; text-align: center; padding: 24px; }
-.hint { color: #64748b; font-size: 0.85rem; margin-bottom: 16px; margin-top: -8px; }
+.respuesta { background: #f1f5f9; border-radius: 0.625rem; padding: 0.75rem 0.875rem; margin-top: 0.625rem; font-size: 0.9rem; color: #0f172a; }
+.empty { color: #64748b; text-align: center; padding: 1.5rem; }
+.hint { color: #64748b; font-size: 0.85rem; margin-bottom: 1rem; margin-top: -0.5rem; }
 .badge-nueva {
     display: inline-block; background: #fef3c7; color: #92400e; font-size: 0.68rem; font-weight: 700;
-    padding: 2px 8px; border-radius: 999px; margin-left: 8px; vertical-align: middle;
+    padding: 0.125rem 0.5rem; border-radius: 62.4375rem; margin-left: 0.5rem; vertical-align: middle;
 }
 
-.item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.375rem; }
 
 .tipo-tag {
     background: #f1f5f9; color: #475569; font-size: 0.72rem; font-weight: 700;
-    text-transform: uppercase; letter-spacing: 0.03em; padding: 3px 10px; border-radius: 999px;
+    text-transform: uppercase; letter-spacing: 0.03em; padding: 0.1875rem 0.625rem; border-radius: 62.4375rem;
 }
 
 .badge-cancelada { background: #fee2e2; color: #991b1b; }
@@ -35,6 +35,6 @@ h1 { font-size: 1.5rem; color: #0f172a; margin-bottom: 16px; }
 
 .section-label {
     font-size: 0.75rem; font-weight: 700; color: #94a3b8; text-transform: uppercase;
-    letter-spacing: 0.05em; margin: 20px 0 10px 0;
+    letter-spacing: 0.05em; margin: 1.25rem 0 0.625rem 0;
 }
-.section-label:first-of-type { margin-top: 4px; }
+.section-label:first-of-type { margin-top: 0.25rem; }

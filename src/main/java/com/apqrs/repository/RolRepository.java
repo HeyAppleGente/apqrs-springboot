@@ -1,6 +1,6 @@
 package com.apqrs.repository;
 
-import com.apqrs.entity.Rol;
+import com.apqrs.model.Rol;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

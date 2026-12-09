@@ -1,7 +1,8 @@
 package com.apqrs.web;
 
-import com.apqrs.entity.Usuario;
+import com.apqrs.model.Usuario;
 import com.apqrs.security.UsuarioPrincipal;
+import com.apqrs.service.AvisoResidenteService;
 import com.apqrs.service.NotificacionService;
 import com.apqrs.service.ReglaNegocioException;
 import com.apqrs.service.UsuarioService;
@@ -26,10 +27,12 @@ public class GlobalModelAdvice {
 
     private final UsuarioService usuarios;
     private final NotificacionService notificaciones;
+    private final AvisoResidenteService avisos;
 
-    public GlobalModelAdvice(UsuarioService usuarios, NotificacionService notificaciones) {
+    public GlobalModelAdvice(UsuarioService usuarios, NotificacionService notificaciones, AvisoResidenteService avisos) {
         this.usuarios = usuarios;
         this.notificaciones = notificaciones;
+        this.avisos = avisos;
     }
 
     @ModelAttribute
@@ -41,6 +44,9 @@ public class GlobalModelAdvice {
                 if (u.isAdmin()) {
                     model.addAttribute("notificacionesAdmin", notificaciones.recientesParaAdmin(10));
                     model.addAttribute("noLeidasAdmin", notificaciones.contarNoLeidasParaAdmin());
+                } else {
+                    // La campana del residente: avisos calculados con sus propias PQRS y citas
+                    model.addAttribute("avisosResidente", avisos.avisosDe(u));
                 }
             } catch (ReglaNegocioException ignorada) {
                 // El usuario fue eliminado mientras tenía la sesión abierta: Spring lo sacará en el siguiente login.

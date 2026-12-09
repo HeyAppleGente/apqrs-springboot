@@ -1,6 +1,6 @@
 package com.apqrs.repository;
 
-import com.apqrs.entity.TipoNotificacion;
+import com.apqrs.model.TipoNotificacion;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

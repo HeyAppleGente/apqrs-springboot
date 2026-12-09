@@ -1,6 +1,6 @@
 package com.apqrs.repository;
 
-import com.apqrs.entity.TipoCita;
+import com.apqrs.model.TipoCita;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

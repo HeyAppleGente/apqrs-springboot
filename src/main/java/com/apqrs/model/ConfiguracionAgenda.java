@@ -1,4 +1,4 @@
-package com.apqrs.entity;
+package com.apqrs.model;
 
 import jakarta.persistence.*;
 import lombok.Getter;

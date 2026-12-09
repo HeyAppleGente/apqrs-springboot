@@ -1,7 +1,7 @@
 package com.apqrs.security;
 
-import com.apqrs.entity.Rol;
-import com.apqrs.entity.Usuario;
+import com.apqrs.model.Rol;
+import com.apqrs.model.Usuario;
 import lombok.Getter;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;

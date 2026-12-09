@@ -5,8 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mi Perfil - APQRS</title>
     <link rel="stylesheet" th:href="@{/css/formResidente.css}">
+    <link rel="stylesheet" th:href="@{/css/dropdowns.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
+    <th:block th:replace="~{fragments/layout :: sidebar('perfil')}"></th:block>
+    <div class="main-wrapper">
+        <th:block th:replace="~{fragments/layout :: header}"></th:block>
+        <main class="content">
     <div class="wrap">
         <div class="topbar">
             <a th:href="@{/}">&larr; Volver al panel</a>
@@ -47,5 +53,8 @@
             </form>
         </div>
     </div>
+        </main>
+    </div>
+    <th:block th:replace="~{fragments/layout :: scriptDropdown}"></th:block>
 </body>
 </html>

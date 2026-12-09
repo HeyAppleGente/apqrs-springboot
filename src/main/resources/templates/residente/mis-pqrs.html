@@ -8,6 +8,7 @@
     <link rel="stylesheet" th:href="@{/css/dropdowns.css}">
     <link rel="stylesheet" th:href="@{/css/masterDetail.css}">
     <link rel="stylesheet" th:href="@{/css/timeline.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
     <th:block th:replace="~{fragments/layout :: sidebarResidente('pqrs')}"></th:block>
@@ -64,6 +65,7 @@
                     <div class="md-placeholder" id="placeholder"><p>Selecciona una PQRS para ver los detalles</p></div>
 
                     <div class="md-detail" th:each="it : ${items}" th:id="${'detail-' + it.pqrs.idPqrs}">
+                        <button type="button" class="md-back" onclick="volverALista()">&larr; Volver a la lista</button>
                         <div class="md-detail-header">
                             <h2 th:text="${it.pqrs.codigo + ' · ' + it.pqrs.asunto}">PQRS-001 · Asunto</h2>
                             <span class="badge-pill" th:classappend="${it.pqrs.resuelta} ? 'badge-propietario' : 'badge-arrendatario'"

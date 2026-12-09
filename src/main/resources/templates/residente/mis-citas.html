@@ -8,6 +8,7 @@
     <link rel="stylesheet" th:href="@{/css/dropdowns.css}">
     <link rel="stylesheet" th:href="@{/css/masterDetail.css}">
     <link rel="stylesheet" th:href="@{/css/timeline.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
     <th:block th:replace="~{fragments/layout :: sidebarResidente('citas')}"></th:block>
@@ -73,6 +74,7 @@
                         <div class="md-placeholder" id="placeholder"><p>Selecciona una cita para ver los detalles</p></div>
 
                         <div class="md-detail" th:each="c : ${citas}" th:id="${'detail-' + c.idCitas}">
+                        <button type="button" class="md-back" onclick="volverALista()">&larr; Volver a la lista</button>
                             <div class="md-detail-header">
                                 <h2 th:text="${c.tipoCita.nombre}">Tipo</h2>
                                 <span class="badge-pill badge-arrendatario" th:if="${c.cancelada}">Cancelada</span>
@@ -109,13 +111,13 @@
                                     <a class="btn-sm" th:href="@{/residente/citas/{id}/editar(id=${c.idCitas})}">Reprogramar</a>
                                     <form th:action="@{/residente/citas/{id}/cancelar(id=${c.idCitas})}" method="post" style="margin:0;"
                                           onsubmit="return confirm('¿Seguro que quieres cancelar esta cita? El horario quedará libre.');">
-                                        <button type="submit" class="btn-sm" style="background:#fef2f2; color:#b91c1c; border:1px solid #fecaca;">Cancelar cita</button>
+                                        <button type="submit" class="btn-sm btn-danger">Cancelar cita</button>
                                     </form>
                                 </div>
                             </div>
                             <div class="md-detail-section" th:if="${!c.cancelada and c.futura and !c.modificablePorResidente}">
                                 <div class="alert alert-danger" style="margin-bottom:0;"
-                                     th:text="${'Faltan menos de ' + T(com.apqrs.entity.Cita).HORAS_MINIMAS_CAMBIO + ' horas para tu cita, así que ya no puedes cambiarla desde aquí. Comunícate con administración.'}">Aviso</div>
+                                     th:text="${'Faltan menos de ' + T(com.apqrs.model.Cita).HORAS_MINIMAS_CAMBIO + ' horas para tu cita, así que ya no puedes cambiarla desde aquí. Comunícate con administración.'}">Aviso</div>
                             </div>
 
                             <th:block th:with="hist=${historial.get(c.idCitas)}">

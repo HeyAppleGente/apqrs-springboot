@@ -1,6 +1,6 @@
 package com.apqrs.web;
 
-import com.apqrs.entity.Usuario;
+import com.apqrs.model.Usuario;
 import com.apqrs.security.UsuarioPrincipal;
 import com.apqrs.service.*;
 import com.apqrs.web.form.PqrsForm;
@@ -153,7 +153,7 @@ public class ResidenteController {
     public String editarCita(@AuthenticationPrincipal UsuarioPrincipal p, @PathVariable Integer id,
                              @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
                              Model model, RedirectAttributes flash) {
-        com.apqrs.entity.Cita cita;
+        com.apqrs.model.Cita cita;
         try {
             cita = citas.obtenerModificable(actual(p), id);
         } catch (ReglaNegocioException e) {

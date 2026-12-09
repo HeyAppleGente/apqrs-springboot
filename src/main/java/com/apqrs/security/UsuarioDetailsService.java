@@ -1,6 +1,6 @@
 package com.apqrs.security;
 
-import com.apqrs.entity.Usuario;
+import com.apqrs.model.Usuario;
 import com.apqrs.repository.UsuarioRepository;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsPasswordService;

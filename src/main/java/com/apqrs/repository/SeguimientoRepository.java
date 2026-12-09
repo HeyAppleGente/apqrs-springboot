@@ -1,6 +1,6 @@
 package com.apqrs.repository;
 
-import com.apqrs.entity.Seguimiento;
+import com.apqrs.model.Seguimiento;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

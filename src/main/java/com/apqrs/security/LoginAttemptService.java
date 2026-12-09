@@ -7,7 +7,11 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
-
+/**
+ * Protección contra fuerza bruta: tras N fallos seguidos con un mismo correo,
+ * ese correo se bloquea por unos minutos. Equivale a tu antigua LoginAttemptTracker,
+ * pero ahora es un @Service de Spring configurable desde application.properties.
+ */
 @Service
 public class LoginAttemptService {
 

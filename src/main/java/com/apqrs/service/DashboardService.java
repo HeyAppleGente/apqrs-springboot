@@ -1,6 +1,6 @@
 package com.apqrs.service;
 
-import com.apqrs.entity.*;
+import com.apqrs.model.*;
 import com.apqrs.repository.*;
 import lombok.Getter;
 import org.springframework.stereotype.Service;

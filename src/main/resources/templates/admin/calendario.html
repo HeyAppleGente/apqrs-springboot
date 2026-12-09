@@ -7,6 +7,7 @@
     <link rel="stylesheet" th:href="@{/css/DashAdmin.css}">
     <link rel="stylesheet" th:href="@{/css/calendarioCitas.css}">
     <link rel="stylesheet" th:href="@{/css/dropdowns.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
     <th:block th:replace="~{fragments/layout :: sidebarAdmin('citas')}"></th:block>
@@ -49,7 +50,7 @@
                                th:if="${config.esDiaLaboral(fechaCelda.dayOfWeek.value)}"
                                th:href="@{/admin/citas/dia(fecha=${fechaCelda})}">
                                 <span class="day-number" th:text="${dia}">1</span>
-                                <span class="day-badge" th:if="${cantidad != null}" th:text="${@fmt.plural(cantidad, 'cita')}">1 cita</span>
+                                <span class="day-badge" th:if="${cantidad != null}"><b th:text="${cantidad}">1</b><i th:text="${cantidad == 1 ? ' cita' : ' citas'}"> cita</i></span>
                             </a>
                         </th:block>
                     </th:block>

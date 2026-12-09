@@ -1,220 +1,23 @@
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-}
-
-body {
-    display: flex;
-    background-color: #f8fafc;
-    color: #1e293b;
-    min-height: 100vh;
-}
-
 /* ---------- Barra lateral ---------- */
-.sidebar {
-    width: 260px;
-    background-color: #1e3a8a;
-    color: #ffffff;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    flex-shrink: 0;
-}
-
-.sidebar-header {
-    padding: 24px 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.brand-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-}
-
-.brand-subtitle {
-    font-size: 0.75rem;
-    color: #93c5fd;
-    margin-top: 2px;
-}
-
-.sidebar-menu {
-    list-style: none;
-    padding: 20px 0;
-    flex-grow: 1;
-}
-
-.sidebar-menu li a {
-    display: flex;
-    align-items: center;
-    padding: 12px 24px;
-    color: #dbeafe;
-    text-decoration: none;
-    font-size: 0.9rem;
-    font-weight: 500;
-    transition: all 0.2s ease;
-}
-
-.sidebar-menu li.active a,
-.sidebar-menu li a:hover {
-    background-color: #1d4ed8;
-    color: #ffffff;
-}
-
-.sidebar-menu li a svg {
-    margin-right: 12px;
-    width: 18px;
-    height: 18px;
-    stroke: currentColor;
-    fill: none;
-    stroke-width: 2;
-}
-
-.sidebar-footer {
-    padding: 20px 24px;
-    font-size: 0.8rem;
-    color: #93c5fd;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-}
 
 /* ---------- Responsivo: el sidebar se vuelve una barra horizontal ---------- */
-@media (max-width: 860px) {
-    body { flex-direction: column; }
-    .sidebar {
-        width: 100%;
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-    }
-    .sidebar > div:first-child {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        flex-grow: 1;
-        min-width: 0;
-    }
-    .sidebar-header {
-        padding: 12px 16px;
-        border-bottom: none;
-        flex-shrink: 0;
-    }
-    .sidebar-menu {
-        display: flex;
-        flex-direction: row;
-        gap: 2px;
-        padding: 8px 4px;
-        overflow-x: auto;
-        flex-grow: 1;
-    }
-    .sidebar-menu li a {
-        padding: 8px 14px;
-        white-space: nowrap;
-        border-radius: 8px;
-    }
-    .sidebar-footer { display: none; }
-    .content { padding: 20px 16px; }
-    .top-header { padding: 14px 16px; flex-wrap: wrap; gap: 10px; }
-}
-
-@media (max-width: 480px) {
-    .content { padding: 16px 12px; }
-    .metrics-resident { grid-template-columns: 1fr !important; }
-    .dashboard-grid { grid-template-columns: 1fr !important; }
-}
-.main-wrapper {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
-    overflow-x: hidden;
-}
-
-.top-header {
-    background-color: #ffffff;
-    padding: 16px 32px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.user-welcome h2 {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: #0f172a;
-}
-
-.user-welcome p {
-    font-size: 0.8rem;
-    color: #64748b;
-}
-
-.header-actions {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-.icon-button {
-    background: none;
-    border: none;
-    position: relative;
-    cursor: pointer;
-    color: #64748b;
-}
-
-.badge {
-    position: absolute;
-    top: -4px;
-    right: -4px;
-    background-color: #ef4444;
-    color: white;
-    font-size: 0.65rem;
-    font-weight: 700;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.avatar {
-    width: 36px;
-    height: 36px;
-    background-color: #1e3a8a;
-    color: white;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 600;
-    font-size: 0.9rem;
-    text-decoration: none;
-}
-
-.content {
-    padding: 32px;
-    max-width: 1400px;
-}
 
 /* ---------- Banner de notificación (citas nuevas) ---------- */
+
 .notif-banner {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 0.875rem;
     background-color: #fffbeb;
     border: 1px solid #fde68a;
-    border-radius: 14px;
-    padding: 16px 20px;
-    margin-bottom: 20px;
+    border-radius: 0.875rem;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
 }
 
 .notif-icon {
-    width: 38px;
-    height: 38px;
+    width: 2.375rem;
+    height: 2.375rem;
     border-radius: 50%;
     background-color: #fef3c7;
     color: #92400e;
@@ -236,7 +39,7 @@ body {
 .notif-text p {
     font-size: 0.8rem;
     color: #92400e;
-    margin-top: 2px;
+    margin-top: 0.125rem;
 }
 
 .notif-link {
@@ -252,22 +55,23 @@ body {
 }
 
 /* ---------- Banner de bienvenida ---------- */
+
 .welcome-banner {
     position: relative;
     background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
-    border-radius: 18px;
-    padding: 32px 36px;
-    margin-bottom: 24px;
+    border-radius: 1.125rem;
+    padding: 2rem 2.25rem;
+    margin-bottom: 1.5rem;
     overflow: hidden;
     color: #ffffff;
 }
 
 .banner-blob {
     position: absolute;
-    top: -60px;
-    right: -60px;
-    width: 220px;
-    height: 220px;
+    top: -3.75rem;
+    right: -3.75rem;
+    width: 13.75rem;
+    height: 13.75rem;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.08);
 }
@@ -284,32 +88,32 @@ body {
 .banner-greeting {
     font-size: 0.85rem;
     color: #bfdbfe;
-    margin-bottom: 4px;
+    margin-bottom: 0.25rem;
 }
 
 .banner-name {
     font-size: 1.75rem;
     font-weight: 700;
-    margin-bottom: 6px;
+    margin-bottom: 0.375rem;
 }
 
 .banner-meta {
     font-size: 0.85rem;
     color: #bfdbfe;
-    margin-bottom: 22px;
+    margin-bottom: 1.375rem;
 }
 
 .banner-actions {
     display: flex;
-    gap: 12px;
+    gap: 0.75rem;
 }
 
 .btn-banner {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 10px 18px;
-    border-radius: 10px;
+    gap: 0.5rem;
+    padding: 0.625rem 1.125rem;
+    border-radius: 0.625rem;
     font-size: 0.88rem;
     font-weight: 600;
     text-decoration: none;
@@ -332,18 +136,19 @@ body {
 }
 
 /* ---------- Métricas ---------- */
+
 .metrics-resident {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    margin-bottom: 28px;
+    gap: 1.25rem;
+    margin-bottom: 1.75rem;
 }
 
 .card {
     background-color: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 20px;
+    border-radius: 0.75rem;
+    padding: 1.25rem;
 }
 
 .card-stat {
@@ -353,9 +158,9 @@ body {
 }
 
 .stat-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.625rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -383,21 +188,22 @@ body {
 .stat-label {
     font-size: 0.8rem;
     color: #64748b;
-    margin-top: 12px;
+    margin-top: 0.75rem;
 }
 
 /* ---------- Grid principal ---------- */
+
 .dashboard-grid {
     display: grid;
     grid-template-columns: 2fr 1fr;
-    gap: 24px;
+    gap: 1.5rem;
 }
 
 .section-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 16px;
+    margin-bottom: 1rem;
 }
 
 .section-title {
@@ -418,10 +224,11 @@ body {
 }
 
 /* ---------- Tabla de PQRS recientes ---------- */
+
 .table-card {
     background-color: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 12px;
+    border-radius: 0.75rem;
     overflow: hidden;
 }
 
@@ -437,12 +244,12 @@ body {
     letter-spacing: 0.03em;
     color: #64748b;
     background-color: #f8fafc;
-    padding: 12px 16px;
+    padding: 0.75rem 1rem;
     border-bottom: 1px solid #e2e8f0;
 }
 
 .pqrs-table td {
-    padding: 14px 16px;
+    padding: 0.875rem 1rem;
     font-size: 0.85rem;
     color: #334155;
     border-bottom: 1px solid #f1f5f9;
@@ -466,18 +273,19 @@ body {
 .empty-card {
     background-color: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 28px;
+    border-radius: 0.75rem;
+    padding: 1.75rem;
     text-align: center;
     color: #64748b;
     font-size: 0.9rem;
 }
 
 /* ---------- Badges de estado ---------- */
+
 .badge-pill {
     display: inline-block;
-    padding: 4px 11px;
-    border-radius: 999px;
+    padding: 0.25rem 0.6875rem;
+    border-radius: 62.4375rem;
     font-size: 0.75rem;
     font-weight: 600;
     white-space: nowrap;
@@ -494,31 +302,32 @@ body {
 }
 
 /* ---------- Panel lateral ---------- */
+
 .right-panel {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 1.5rem;
 }
 
 .appointment-card {
     background-color: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 18px;
-    margin-bottom: 12px;
+    border-radius: 0.75rem;
+    padding: 1.125rem;
+    margin-bottom: 0.75rem;
 }
 
 .appt-date {
     font-size: 0.85rem;
     font-weight: 600;
     color: #0f172a;
-    margin-bottom: 2px;
+    margin-bottom: 0.125rem;
 }
 
 .appt-time {
     font-size: 0.9rem;
     color: #1e293b;
-    margin-bottom: 10px;
+    margin-bottom: 0.625rem;
 }
 
 .appt-meta {
@@ -529,15 +338,15 @@ body {
     text-align: center;
     color: #64748b;
     font-size: 0.85rem;
-    padding: 24px 18px;
+    padding: 1.5rem 1.125rem;
 }
 
 .btn-block-outline {
     display: block;
     text-align: center;
-    padding: 11px 16px;
+    padding: 0.6875rem 1rem;
     border: 1px solid #1e3a8a;
-    border-radius: 10px;
+    border-radius: 0.625rem;
     color: #1e3a8a;
     font-size: 0.85rem;
     font-weight: 600;
@@ -550,17 +359,18 @@ body {
 }
 
 /* ---------- Avisos ---------- */
+
 .notice-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 0.75rem;
 }
 
 .notice-card {
     background-color: #f8fafc;
     border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 16px;
+    border-radius: 0.75rem;
+    padding: 1rem;
     border-left: 4px solid #f59e0b;
 }
 
@@ -573,7 +383,7 @@ body {
 .notice-card p {
     font-size: 0.75rem;
     color: #64748b;
-    margin-top: 2px;
+    margin-top: 0.125rem;
 }
 
 .notice-ok {
@@ -581,6 +391,7 @@ body {
 }
 
 /* ---------- Responsivo ---------- */
+
 @media (max-width: 1024px) {
     .dashboard-grid {
         grid-template-columns: 1fr;

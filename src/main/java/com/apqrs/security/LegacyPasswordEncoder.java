@@ -47,6 +47,7 @@ public class LegacyPasswordEncoder implements PasswordEncoder {
                 guardada.getBytes(StandardCharsets.UTF_8));
     }
 
+    /** true = Spring volverá a guardar la contraseña con encode() (BCrypt) tras un login correcto. */
     @Override
     public boolean upgradeEncoding(String guardada) {
         return guardada == null || !esBcrypt(guardada);

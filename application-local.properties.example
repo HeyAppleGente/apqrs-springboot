@@ -1,0 +1,19 @@
+# =====================================================================
+# Tus claves locales. Pasos:
+#   1) Copia este archivo y llámalo  application-local.properties  (misma carpeta, junto al pom.xml)
+#   2) Escribe tus valores reales (sin comillas, sin espacios alrededor del =)
+#   3) Reinicia la aplicación
+# application-local.properties está en el .gitignore: NUNCA se sube a GitHub.
+# =====================================================================
+
+# Contraseña del usuario apqrs_app de MySQL (la del script 02_seguridad_bd.sql)
+DB_PASSWORD=CAMBIAR_POR_TU_CLAVE
+
+# --- Correo (para recuperar contraseña y bienvenidas) ---
+# Tu cuenta de Gmail desde la que se enviarán los correos:
+MAIL_USER=tucuenta@gmail.com
+# "Contraseña de aplicación" de 16 letras (NO tu contraseña normal), sin espacios. Ver README.
+MAIL_PASSWORD=abcdefghijklmnop
+
+# Solo para pruebas sin correo: true = el código de recuperación aparece en la consola.
+# RECUPERACION_CODIGO_EN_CONSOLA=true

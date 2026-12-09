@@ -1,6 +1,6 @@
 package com.apqrs.repository;
 
-import com.apqrs.entity.ConfiguracionAgenda;
+import com.apqrs.model.ConfiguracionAgenda;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

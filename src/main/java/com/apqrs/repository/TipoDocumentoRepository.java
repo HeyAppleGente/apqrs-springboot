@@ -1,6 +1,6 @@
 package com.apqrs.repository;
 
-import com.apqrs.entity.TipoDocumento;
+import com.apqrs.model.TipoDocumento;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

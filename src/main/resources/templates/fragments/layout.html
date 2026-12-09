@@ -1,86 +1,146 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <!--
-  Fragmentos reutilizables. En cada página se insertan con:
-     <th:block th:replace="~{fragments/layout :: sidebarAdmin('panel')}"></th:block>
-  Así el menú lateral, el encabezado y el avatar se escriben UNA sola vez
-  (en los JSP estaban copiados dentro de cada página).
+  Fragmentos reutilizables de TODAS las pantallas internas:
+     sidebarAdmin(active) / sidebarResidente(active) / sidebar(active)  -> menú lateral
+     headerAdmin / headerResidente(n) / header                          -> encabezado con campana y avatar
+  "sidebar" y "header" eligen solos el menú según el rol; úsalos en las páginas comunes (perfil, ayuda...).
+  Se insertan con:  <th:block th:replace="~{fragments/layout :: sidebar('perfil')}"></th:block>
 -->
 <body>
-<aside class="sidebar" th:fragment="sidebarAdmin(active)">
-        <div>
-            <div class="sidebar-header">
-                <div class="brand-title">APQRS</div>
-                <div class="brand-subtitle">Sistema de Gestión</div>
-            </div>
-            <ul class="sidebar-menu">
+<th:block th:fragment="sidebarAdmin(active)">
+    <aside class="sidebar" id="sidebar" aria-label="Menú principal">
+        <a class="sb-brand" th:href="@{/}">
+            <span class="sb-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></span>
+            <span><span class="sb-title" style="display:block;">APQRS</span><span class="sb-sub" style="display:block;">Sistema de Gestión</span></span>
+        </a>
+        <div class="sb-nav-wrap">
+            <div class="sb-section">Principal</div>
+            <ul class="sb-nav">
                 <li th:classappend="${active == 'panel'} ? 'active'">
-<a th:href="@{/admin}">
-                        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
-                        Panel General
-                    </a>
+                    <a th:href="@{/admin}" th:attr="aria-current=${active == 'panel'} ? 'page'"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>Panel General</span></a>
                 </li>
+            </ul>
+            <div class="sb-section">Gestión</div>
+            <ul class="sb-nav">
                 <li th:classappend="${active == 'usuarios'} ? 'active'">
-<a th:href="@{/admin/usuarios}">
-                        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
-                        Usuarios y Unidades
-                    </a>
+                    <a th:href="@{/admin/usuarios}" th:attr="aria-current=${active == 'usuarios'} ? 'page'"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg><span>Usuarios y Unidades</span></a>
                 </li>
                 <li th:classappend="${active == 'pqrs'} ? 'active'">
-<a th:href="@{/admin/pqrs}">
-                        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg>
-                        Gestión PQRS
-                    </a>
+                    <a th:href="@{/admin/pqrs}" th:attr="aria-current=${active == 'pqrs'} ? 'page'"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg><span>Gestión PQRS</span></a>
+                </li>
+                <li th:classappend="${active == 'plazos'} ? 'active'">
+                    <a th:href="@{/admin/pqrs/plazos}" th:attr="aria-current=${active == 'plazos'} ? 'page'"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="10" y1="2" x2="14" y2="2"/><line x1="12" y1="14" x2="15" y2="11"/><circle cx="12" cy="14" r="8"/></svg><span>Plazos de atención</span></a>
                 </li>
                 <li th:classappend="${active == 'citas'} ? 'active'">
-<a th:href="@{/admin/citas/calendario}">
-                        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line></svg>
-                        Control de Citas
-                    </a>
+                    <a th:href="@{/admin/citas/calendario}" th:attr="aria-current=${active == 'citas'} ? 'page'"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line></svg><span>Control de Citas</span></a>
+                </li>
+                <li th:classappend="${active == 'disponibilidad'} ? 'active'">
+                    <a th:href="@{/admin/citas/disponibilidad}" th:attr="aria-current=${active == 'disponibilidad'} ? 'page'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Disponibilidad</span></a>
+                </li>
+            </ul>
+            <div class="sb-section">Cuenta</div>
+            <ul class="sb-nav">
+                <li th:classappend="${active == 'perfil'} ? 'active'">
+                    <a th:href="@{/perfil}" th:attr="aria-current=${active == 'perfil'} ? 'page'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Mi perfil</span></a>
+                </li>
+                <li th:classappend="${active == 'config'} ? 'active'">
+                    <a th:href="@{/configuracion}" th:attr="aria-current=${active == 'config'} ? 'page'"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="8" cy="18" r="2"/></svg><span>Configuración</span></a>
+                </li>
+                <li th:classappend="${active == 'ayuda'} ? 'active'">
+                    <a th:href="@{/ayuda}" th:attr="aria-current=${active == 'ayuda'} ? 'page'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Ayuda</span></a>
                 </li>
             </ul>
         </div>
-        <div class="sidebar-footer">
-            Administrador
-        </div>
-    </aside>
-
-<aside class="sidebar" th:fragment="sidebarResidente(active)">
-        <div>
-            <div class="sidebar-header">
-                <div class="brand-title">APQRS</div>
-                <div class="brand-subtitle">Sistema de Gestión</div>
+        <div class="sb-footer">
+            <div class="sb-user">
+                <a class="sb-user-link" th:href="@{/perfil}" title="Mi perfil">
+                    <span class="sb-avatar" th:text="${usuarioActual.inicial}">A</span>
+                    <span class="sb-user-info">
+                        <span class="sb-user-name" style="display:block;" th:text="${usuarioActual.nombreCompleto}">Nombre</span>
+                        <span class="sb-user-role" style="display:block;">Administrador</span>
+                    </span>
+                </a>
             </div>
-            <ul class="sidebar-menu">
+            <form class="sb-logout" th:action="@{/logout}" method="post">
+                    <button type="submit" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Cerrar sesión</span></button>
+                </form>
+        </div>
+    </aside>
+    <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+</th:block>
+
+<th:block th:fragment="sidebarResidente(active)">
+    <aside class="sidebar" id="sidebar" aria-label="Menú principal">
+        <a class="sb-brand" th:href="@{/}">
+            <span class="sb-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></span>
+            <span><span class="sb-title" style="display:block;">APQRS</span><span class="sb-sub" style="display:block;">Sistema de Gestión</span></span>
+        </a>
+        <div class="sb-nav-wrap">
+            <div class="sb-section">Principal</div>
+            <ul class="sb-nav">
                 <li th:classappend="${active == 'inicio'} ? 'active'">
-<a th:href="@{/residente}">
-                        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
-                        Inicio
-                    </a>
+                    <a th:href="@{/residente}" th:attr="aria-current=${active == 'inicio'} ? 'page'"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>Inicio</span></a>
                 </li>
+            </ul>
+            <div class="sb-section">Mis trámites</div>
+            <ul class="sb-nav">
                 <li th:classappend="${active == 'pqrs'} ? 'active'">
-<a th:href="@{/residente/pqrs}">
-                        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg>
-                        Mis PQRS
-                    </a>
+                    <a th:href="@{/residente/pqrs}" th:attr="aria-current=${active == 'pqrs'} ? 'page'"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg><span>Mis PQRS</span></a>
+                </li>
+                <li th:classappend="${active == 'nuevapqrs'} ? 'active'">
+                    <a th:href="@{/residente/pqrs/nueva}" th:attr="aria-current=${active == 'nuevapqrs'} ? 'page'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>Nueva PQRS</span></a>
                 </li>
                 <li th:classappend="${active == 'citas'} ? 'active'">
-<a th:href="@{/residente/citas}">
-                        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line></svg>
-                        Citas Presenciales
-                    </a>
+                    <a th:href="@{/residente/citas}" th:attr="aria-current=${active == 'citas'} ? 'page'"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line></svg><span>Mis citas</span></a>
+                </li>
+                <li th:classappend="${active == 'agendar'} ? 'active'">
+                    <a th:href="@{/residente/citas/agendar}" th:attr="aria-current=${active == 'agendar'} ? 'page'"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="10" y1="16" x2="14" y2="16"/></svg><span>Agendar cita</span></a>
+                </li>
+            </ul>
+            <div class="sb-section">Cuenta</div>
+            <ul class="sb-nav">
+                <li th:classappend="${active == 'perfil'} ? 'active'">
+                    <a th:href="@{/perfil}" th:attr="aria-current=${active == 'perfil'} ? 'page'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Mi perfil</span></a>
+                </li>
+                <li th:classappend="${active == 'config'} ? 'active'">
+                    <a th:href="@{/configuracion}" th:attr="aria-current=${active == 'config'} ? 'page'"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="8" cy="18" r="2"/></svg><span>Configuración</span></a>
+                </li>
+                <li th:classappend="${active == 'ayuda'} ? 'active'">
+                    <a th:href="@{/ayuda}" th:attr="aria-current=${active == 'ayuda'} ? 'page'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Ayuda</span></a>
                 </li>
             </ul>
         </div>
-        <div class="sidebar-footer">
-            Residente
+        <div class="sb-footer">
+            <div class="sb-user">
+                <a class="sb-user-link" th:href="@{/perfil}" title="Mi perfil">
+                    <span class="sb-avatar" th:text="${usuarioActual.inicial}">A</span>
+                    <span class="sb-user-info">
+                        <span class="sb-user-name" style="display:block;" th:text="${usuarioActual.nombreCompleto}">Nombre</span>
+                        <span class="sb-user-role" style="display:block;">Residente</span>
+                    </span>
+                </a>
+            </div>
+            <form class="sb-logout" th:action="@{/logout}" method="post">
+                    <button type="submit" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Cerrar sesión</span></button>
+                </form>
         </div>
     </aside>
+    <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+</th:block>
+
+<th:block th:fragment="sidebar(active)">
+    <th:block th:if="${usuarioActual.admin}"><th:block th:replace="~{fragments/layout :: sidebarAdmin(${active})}"></th:block></th:block>
+    <th:block th:unless="${usuarioActual.admin}"><th:block th:replace="~{fragments/layout :: sidebarResidente(${active})}"></th:block></th:block>
+</th:block>
 
 <header class="top-header" th:fragment="headerAdmin">
-    <div class="user-welcome">
-        <h2 th:text="${'Bienvenido, ' + usuarioActual.nombreCompleto}">Bienvenido</h2>
-        <p>Administrador</p>
+    <div class="header-left">
+        <button class="menu-toggle" type="button" onclick="toggleSidebar()" aria-label="Abrir menú" aria-controls="sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg></button>
+        <div class="user-welcome">
+            <h2 th:text="${'Bienvenido, ' + usuarioActual.nombreCompleto}">Bienvenido</h2>
+            <p>Administrador</p>
+        </div>
     </div>
     <div class="header-actions">
         <th:block th:replace="~{fragments/layout :: campana}"></th:block>
@@ -89,18 +149,23 @@
 </header>
 
 <header class="top-header" th:fragment="headerResidente(notificaciones)">
-    <div class="user-welcome">
-        <h2 th:text="${'Bienvenido, ' + usuarioActual.nombreCompleto}">Bienvenido</h2>
-        <p>Residente</p>
+    <div class="header-left">
+        <button class="menu-toggle" type="button" onclick="toggleSidebar()" aria-label="Abrir menú" aria-controls="sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg></button>
+        <div class="user-welcome">
+            <h2 th:text="${'Bienvenido, ' + usuarioActual.nombreCompleto}">Bienvenido</h2>
+            <p>Residente</p>
+        </div>
     </div>
     <div class="header-actions">
-        <button class="icon-button" type="button" th:if="${notificaciones != null}">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-            <span class="badge" th:if="${notificaciones > 0}" th:text="${notificaciones}">0</span>
-        </button>
+        <th:block th:replace="~{fragments/layout :: campanaResidente}"></th:block>
         <th:block th:replace="~{fragments/layout :: avatar}"></th:block>
     </div>
 </header>
+
+<th:block th:fragment="header">
+    <th:block th:if="${usuarioActual.admin}"><th:block th:replace="~{fragments/layout :: headerAdmin}"></th:block></th:block>
+    <th:block th:unless="${usuarioActual.admin}"><th:block th:replace="~{fragments/layout :: headerResidente(null)}"></th:block></th:block>
+</th:block>
 
 <th:block th:fragment="avatar">
 <button class="avatar" id="btnAvatar" type="button" onclick="toggleDropdown('panelUsuario', 'btnAvatar')" th:text="${usuarioActual.inicial}">A</button>
@@ -126,6 +191,7 @@
 </div>
 </th:block>
 
+
 <th:block th:fragment="campana">
 <button class="icon-button" id="btnCampana" type="button" onclick="toggleDropdown('panelNotificaciones', 'btnCampana')">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
@@ -139,7 +205,9 @@
     <div class="notif-panel-sub" th:if="${noLeidasAdmin > 0}" th:text="${noLeidasAdmin + ' sin leer'}">0 sin leer</div>
     <div class="notif-list">
         <div class="notif-empty" th:if="${#lists.isEmpty(notificacionesAdmin)}">No tienes notificaciones todavía.</div>
-        <div th:each="n : ${notificacionesAdmin}" class="notif-row" th:classappend="${!n.leido} ? 'unread'">
+        <form th:each="n : ${notificacionesAdmin}" class="notif-form" method="post"
+              th:action="@{/admin/notificaciones/{id}/abrir(id=${n.idNotificaciones})}">
+        <button type="submit" class="notif-row" th:classappend="${!n.leido} ? 'unread'" title="Abrir">
             <div class="notif-icon-wrap" th:classappend="${n.claseIcono}">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg>
             </div>
@@ -149,7 +217,8 @@
                 <div class="notif-time" th:text="${@fmt.tiempoRelativo(n.fechaEnvio)}">Hace instantes</div>
             </div>
             <span class="notif-dot" th:if="${!n.leido}"></span>
-        </div>
+        </button>
+        </form>
     </div>
     <div class="notif-footer" th:if="${noLeidasAdmin > 0}">
         <form method="post" th:action="@{/admin/notificaciones/marcar-todas}">
@@ -159,13 +228,42 @@
 </div>
 </th:block>
 
+
+<th:block th:fragment="campanaResidente">
+<button class="icon-button" id="btnCampana" type="button" aria-label="Avisos" onclick="toggleDropdown('panelNotificaciones', 'btnCampana')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+    <span class="badge" th:if="${not #lists.isEmpty(avisosResidente)}" th:text="${#lists.size(avisosResidente)}">0</span>
+</button>
+<div class="dropdown-panel" id="panelNotificaciones">
+    <div class="notif-panel-header">
+        <h3><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg> Avisos</h3>
+        <button class="close-btn" type="button" onclick="toggleDropdown('panelNotificaciones', 'btnCampana')" aria-label="Cerrar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+    </div>
+    <div class="notif-panel-sub" th:if="${not #lists.isEmpty(avisosResidente)}"
+         th:text="${#lists.size(avisosResidente) == 1 ? '1 aviso' : #lists.size(avisosResidente) + ' avisos'}">1 aviso</div>
+    <div class="notif-list">
+        <div class="notif-empty" th:if="${#lists.isEmpty(avisosResidente)}">No tienes avisos por ahora. ¡Estás al día!</div>
+        <a th:each="a : ${avisosResidente}" th:href="@{${a.url}}" class="notif-row unread">
+            <div class="notif-icon-wrap" th:classappend="${a.claseIcono}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg></div>
+            <div class="notif-row-text">
+                <h4 th:text="${a.titulo}">Título</h4>
+                <p th:text="${a.mensaje}">Mensaje</p>
+                <div class="notif-time" th:text="${@fmt.tiempoRelativo(a.momento)}">Hace instantes</div>
+            </div>
+        </a>
+    </div>
+    <div class="notif-footer"><a th:href="@{/residente/citas}">Ir a mis citas</a></div>
+</div>
+</th:block>
+
 <th:block th:fragment="scriptDropdown">
 <script>
-function toggleDropdown(panelId, btnId) {
+/* ---- paneles flotantes (campana y menú del usuario) ---- */
+function toggleDropdown(panelId) {
     var panel = document.getElementById(panelId);
-    var isOpen = panel.classList.contains('open');
+    var abierto = panel.classList.contains('open');
     document.querySelectorAll('.dropdown-panel.open').forEach(function (p) { p.classList.remove('open'); });
-    if (!isOpen) { panel.classList.add('open'); }
+    if (!abierto) { panel.classList.add('open'); }
 }
 document.addEventListener('click', function (e) {
     document.querySelectorAll('.dropdown-panel.open').forEach(function (panel) {
@@ -174,6 +272,35 @@ document.addEventListener('click', function (e) {
         }
     });
 });
+
+/* ---- menú lateral en celulares y tablets ---- */
+function toggleSidebar() {
+    var abierto = document.body.classList.toggle('sidebar-open');
+    var boton = document.querySelector('.menu-toggle');
+    if (boton) { boton.setAttribute('aria-expanded', abierto ? 'true' : 'false'); }
+}
+function cerrarSidebar() { document.body.classList.remove('sidebar-open'); }
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { cerrarSidebar(); } });
+window.addEventListener('resize', function () { if (window.innerWidth > 1024) { cerrarSidebar(); } });
+document.querySelectorAll('.sb-nav a').forEach(function (a) { a.addEventListener('click', cerrarSidebar); });
+
+/* ---- Listas con detalle (Mis PQRS, Mis citas, Gestión PQRS) en celular: baja al detalle y permite volver ---- */
+function volverALista() {
+    var barra = document.querySelector('.md-toolbar');
+    if (barra) { barra.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+}
+document.addEventListener('DOMContentLoaded', function () {
+    var original = window.seleccionar;
+    if (typeof original !== 'function') { return; }
+    window.seleccionar = function (id) {
+        original(id);
+        if (window.innerWidth <= 900) {
+            var detalle = document.getElementById('detail-' + id);
+            if (detalle) { detalle.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        }
+    };
+});
+
 </script>
 </th:block>
 </body>

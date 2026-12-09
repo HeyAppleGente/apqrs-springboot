@@ -1,6 +1,6 @@
 package com.apqrs.repository;
 
-import com.apqrs.entity.Bloque;
+import com.apqrs.model.Bloque;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

@@ -5,7 +5,7 @@ import org.springframework.security.authentication.event.AuthenticationFailureBa
 import org.springframework.security.authentication.event.AuthenticationSuccessEvent;
 import org.springframework.stereotype.Component;
 
-
+/** Spring Security publica "eventos" en cada login; aquí los usamos para contar fallos. */
 @Component
 public class LoginEventsListener {
 

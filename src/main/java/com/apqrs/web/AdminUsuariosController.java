@@ -1,6 +1,6 @@
 package com.apqrs.web;
 
-import com.apqrs.entity.Usuario;
+import com.apqrs.model.Usuario;
 import com.apqrs.service.CitaService;
 import com.apqrs.service.PqrsService;
 import com.apqrs.service.ReglaNegocioException;

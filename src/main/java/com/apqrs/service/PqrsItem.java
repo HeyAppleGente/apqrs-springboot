@@ -1,8 +1,8 @@
 package com.apqrs.service;
 
-import com.apqrs.entity.Cita;
-import com.apqrs.entity.Pqrs;
-import com.apqrs.entity.Seguimiento;
+import com.apqrs.model.Cita;
+import com.apqrs.model.Pqrs;
+import com.apqrs.model.Seguimiento;
 import lombok.Getter;
 
 import java.time.LocalDate;

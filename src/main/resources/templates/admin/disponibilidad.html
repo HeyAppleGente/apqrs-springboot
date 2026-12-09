@@ -5,8 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Configurar Disponibilidad - APQRS</title>
     <link rel="stylesheet" th:href="@{/css/formResidente.css}">
+    <link rel="stylesheet" th:href="@{/css/dropdowns.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
+    <th:block th:replace="~{fragments/layout :: sidebarAdmin('disponibilidad')}"></th:block>
+    <div class="main-wrapper">
+        <th:block th:replace="~{fragments/layout :: headerAdmin}"></th:block>
+        <main class="content">
     <div class="wrap">
         <div class="topbar"><a th:href="@{/admin/citas(tab='horario')}">&larr; Volver a Control de Citas</a></div>
         <div class="card">
@@ -36,7 +42,7 @@
                     <div class="dias-checklist">
                         <label class="dia-check" th:each="d : ${#numbers.sequence(1, 7)}">
                             <input type="checkbox" name="dias" th:value="${d}" th:checked="${config.esDiaLaboral(d)}">
-                            <span th:text="${T(com.apqrs.entity.ConfiguracionAgenda).NOMBRES_DIAS[d]}">Lunes</span>
+                            <span th:text="${T(com.apqrs.model.ConfiguracionAgenda).NOMBRES_DIAS[d]}">Lunes</span>
                         </label>
                     </div>
                 </div>
@@ -44,5 +50,8 @@
             </form>
         </div>
     </div>
+        </main>
+    </div>
+    <th:block th:replace="~{fragments/layout :: scriptDropdown}"></th:block>
 </body>
 </html>

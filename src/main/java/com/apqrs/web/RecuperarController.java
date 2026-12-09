@@ -1,9 +1,12 @@
 package com.apqrs.web;
 
-import com.apqrs.entity.Usuario;
+import com.apqrs.model.Usuario;
 import com.apqrs.service.EmailService;
 import com.apqrs.service.RecuperacionSesion;
 import com.apqrs.service.UsuarioService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,14 +21,41 @@ import java.util.Optional;
 @org.springframework.web.bind.annotation.RequestMapping("/recuperar")
 public class RecuperarController {
 
+    private static final Logger LOG = LoggerFactory.getLogger(RecuperarController.class);
+
     private final UsuarioService usuarios;
     private final EmailService correo;
     private final RecuperacionSesion sesion;
+    private final boolean codigoEnConsola;
 
-    public RecuperarController(UsuarioService usuarios, EmailService correo, RecuperacionSesion sesion) {
+    public RecuperarController(UsuarioService usuarios, EmailService correo, RecuperacionSesion sesion,
+                               @Value("${app.recuperacion.codigo-en-consola:false}") boolean codigoEnConsola) {
         this.usuarios = usuarios;
         this.correo = correo;
         this.sesion = sesion;
+        this.codigoEnConsola = codigoEnConsola;
+    }
+
+    /**
+     * Envía el código al correo de la cuenta. Devuelve true si se puede continuar al paso 2.
+     * Con app.recuperacion.codigo-en-consola=true (SOLO PARA PRUEBAS) y sin correo configurado,
+     * el código se escribe en la consola del servidor en lugar de enviarse.
+     */
+    private boolean despacharCodigo(String destino, String nombre, String codigo, RedirectAttributes flash) {
+        EmailService.Resultado r = correo.enviarCodigoVerificacion(destino, nombre, codigo);
+        if (r == EmailService.Resultado.ENVIADO) {
+            flash.addFlashAttribute("mensaje", "Te enviamos un código de 6 dígitos a " + destino + ". Revisa también la carpeta de spam.");
+            return true;
+        }
+        if (r == EmailService.Resultado.NO_CONFIGURADO && codigoEnConsola) {
+            LOG.warn("[MODO PRUEBAS] Código de recuperación para {}: {}", destino, codigo);
+            flash.addFlashAttribute("mensaje", "Modo de pruebas: el correo no está configurado, así que el código aparece en la consola del servidor.");
+            return true;
+        }
+        flash.addFlashAttribute("error", r == EmailService.Resultado.NO_CONFIGURADO
+                ? "El envío de correos todavía no está configurado en el servidor. Contacta a administración."
+                : "No se pudo enviar el correo. Inténtalo de nuevo en unos minutos o contacta a administración.");
+        return false;
     }
 
     @GetMapping
@@ -49,10 +79,8 @@ public class RecuperarController {
             return "redirect:/recuperar";
         }
         String codigo = sesion.iniciar(u.get().getIdUsuario(), u.get().getNombre(), u.get().getCorreo());
-        if (!correo.enviarCodigoVerificacion(u.get().getCorreo(), u.get().getNombre(), codigo)) {
+        if (!despacharCodigo(u.get().getCorreo(), u.get().getNombre(), codigo, flash)) {
             sesion.limpiar();
-            flash.addFlashAttribute("error", "No se pudo enviar el correo con el código. Contacta a administración "
-                    + "(es posible que el servidor de correo no esté configurado todavía).");
         }
         return "redirect:/recuperar";
     }
@@ -76,8 +104,9 @@ public class RecuperarController {
             return "redirect:/recuperar";
         }
         String codigo = sesion.nuevoCodigo();
-        correo.enviarCodigoVerificacion(sesion.getCorreo(), sesion.getNombre(), codigo);
-        flash.addFlashAttribute("mensaje", "Te reenviamos un nuevo código.");
+        if (!despacharCodigo(sesion.getCorreo(), sesion.getNombre(), codigo, flash)) {
+            sesion.limpiar();
+        }
         return "redirect:/recuperar";
     }
 

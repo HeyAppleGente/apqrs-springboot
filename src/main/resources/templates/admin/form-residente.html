@@ -5,8 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Residente - APQRS</title>
     <link rel="stylesheet" th:href="@{/css/formResidente.css}">
+    <link rel="stylesheet" th:href="@{/css/dropdowns.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
+    <th:block th:replace="~{fragments/layout :: sidebarAdmin('usuarios')}"></th:block>
+    <div class="main-wrapper">
+        <th:block th:replace="~{fragments/layout :: headerAdmin}"></th:block>
+        <main class="content">
     <div class="wrap">
         <div class="topbar"><a th:href="@{/admin/usuarios}">&larr; Volver a Usuarios y Unidades</a></div>
         <div class="card">
@@ -57,5 +63,8 @@
             </form>
         </div>
     </div>
+        </main>
+    </div>
+    <th:block th:replace="~{fragments/layout :: scriptDropdown}"></th:block>
 </body>
 </html>

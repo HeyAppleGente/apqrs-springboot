@@ -1,6 +1,6 @@
 package com.apqrs.repository;
 
-import com.apqrs.entity.Pqrs;
+import com.apqrs.model.Pqrs;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 

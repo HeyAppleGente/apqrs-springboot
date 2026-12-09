@@ -1,8 +1,8 @@
 package com.apqrs.service;
 
-import com.apqrs.entity.Cita;
-import com.apqrs.entity.Notificacion;
-import com.apqrs.entity.Pqrs;
+import com.apqrs.model.Cita;
+import com.apqrs.model.Notificacion;
+import com.apqrs.model.Pqrs;
 import com.apqrs.repository.NotificacionRepository;
 import com.apqrs.repository.TipoNotificacionRepository;
 import org.springframework.data.domain.PageRequest;
@@ -42,6 +42,24 @@ public class NotificacionService {
     @Transactional(readOnly = true)
     public long contarNoLeidasParaAdmin() {
         return notificaciones.countByUsuarioIsNullAndLeidoFalse();
+    }
+
+    /**
+     * Se llama al pulsar una notificación de la campana: la marca como leída y devuelve la pantalla
+     * a la que debe llevar (la agenda del día de la cita, la gestión de PQRS o la lista de usuarios).
+     */
+    public String abrir(Integer id) {
+        Notificacion n = notificaciones.findById(id)
+                .filter(x -> x.getUsuario() == null) // solo las notificaciones de administración
+                .orElseThrow(() -> new ReglaNegocioException("La notificación no existe."));
+        n.setLeido(true);
+        if (n.getCita() != null) {
+            return "/admin/citas/dia?fecha=" + n.getCita().getFecha();
+        }
+        if (n.getPqrs() != null) {
+            return "/admin/pqrs";
+        }
+        return "/admin/usuarios";
     }
 
     public void marcarTodasLeidas() {

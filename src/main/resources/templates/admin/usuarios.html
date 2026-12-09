@@ -7,6 +7,7 @@
     <link rel="stylesheet" th:href="@{/css/DashAdmin.css}">
     <link rel="stylesheet" th:href="@{/css/gestionUsuarios.css}">
     <link rel="stylesheet" th:href="@{/css/dropdowns.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
     <th:block th:replace="~{fragments/layout :: sidebarAdmin('usuarios')}"></th:block>
@@ -55,13 +56,13 @@
                     </thead>
                     <tbody>
                         <tr th:each="u : ${pag.residentes}">
-                            <td class="cell-nombre" th:text="${u.nombreCompleto}">Nombre</td>
-                            <td th:text="${u.apartamento.unidad}">Torre - Apto</td>
-                            <td class="cell-muted" th:text="${u.correo}">correo</td>
-                            <td class="cell-muted" th:text="${u.telefono}">300</td>
-                            <td><span class="badge-pill" th:classappend="${u.arrendatario} ? 'badge-arrendatario' : 'badge-propietario'" th:text="${u.tipoOcupante}">Propietario</span></td>
-                            <td class="cell-muted" th:text="${#temporals.format(u.fechaRegistro, 'yyyy-MM-dd')}">2026-01-01</td>
-                            <td>
+                            <td data-label="Nombre" class="cell-nombre" th:text="${u.nombreCompleto}">Nombre</td>
+                            <td data-label="Unidad" th:text="${u.apartamento.unidad}">Torre - Apto</td>
+                            <td data-label="Correo" class="cell-muted" th:text="${u.correo}">correo</td>
+                            <td data-label="Teléfono" class="cell-muted" th:text="${u.telefono}">300</td>
+                            <td data-label="Estado"><span class="badge-pill" th:classappend="${u.arrendatario} ? 'badge-arrendatario' : 'badge-propietario'" th:text="${u.tipoOcupante}">Propietario</span></td>
+                            <td data-label="Registro" class="cell-muted" th:text="${#temporals.format(u.fechaRegistro, 'yyyy-MM-dd')}">2026-01-01</td>
+                            <td data-label="Acciones">
                                 <div class="row-actions">
                                     <a th:href="@{/admin/usuarios/{id}(id=${u.idUsuario})}" title="Ver">Ver</a>
                                     <a th:href="@{/admin/usuarios/{id}/editar(id=${u.idUsuario})}" title="Editar">Editar</a>

@@ -1,4 +1,4 @@
-package com.apqrs.entity;
+package com.apqrs.model;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -8,7 +8,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
-
+/** Cita presencial agendada por el administrador para un residente (tabla Citas). */
 @Entity
 @Table(name = "Citas")
 @Getter @Setter
@@ -45,7 +45,7 @@ public class Cita {
     @JoinColumn(name = "TIPOCITA_id_tipo_cita")
     private TipoCita tipoCita;
 
-
+    /** Opcional: la PQRS que originó la cita. */
     @ManyToOne
     @JoinColumn(name = "PQRS_id_pqrs")
     private Pqrs pqrs;

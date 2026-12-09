@@ -9,6 +9,7 @@
     <link rel="stylesheet" th:href="@{/css/calendarioCitas.css}">
     <link rel="stylesheet" th:href="@{/css/dropdowns.css}">
     <link rel="stylesheet" th:href="@{/css/timeline.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
     <th:block th:replace="~{fragments/layout :: sidebarAdmin('citas')}"></th:block>
@@ -106,18 +107,18 @@
                     <thead><tr><th>Fecha</th><th>Hora</th><th>Residente</th><th>Tipo</th><th>Motivo</th><th>Acciones</th></tr></thead>
                     <tbody>
                         <tr th:each="c : ${resumen.proximas}">
-                            <td th:text="${c.fecha}">2026-01-01</td>
-                            <td th:text="${#temporals.format(c.hora, 'HH:mm')}">09:00</td>
-                            <td class="cell-nombre">
+                            <td data-label="Fecha" th:text="${c.fecha}">2026-01-01</td>
+                            <td data-label="Hora" th:text="${#temporals.format(c.hora, 'HH:mm')}">09:00</td>
+                            <td data-label="Residente" class="cell-nombre">
                                 <span th:text="${c.usuario.nombreCompleto}">Residente</span>
                             </td>
-                            <td th:text="${c.tipoCita.nombre}">Tipo</td>
-                            <td class="cell-muted" th:text="${c.observaciones}">Motivo</td>
-                            <td>
+                            <td data-label="Tipo" th:text="${c.tipoCita.nombre}">Tipo</td>
+                            <td data-label="Motivo" class="cell-muted" th:text="${c.observaciones}">Motivo</td>
+                            <td data-label="Acciones">
                                 <div class="row-actions">
                                     <form method="post" th:action="@{/admin/citas/{id}/cancelar(id=${c.idCitas})}" class="inline-cancel" onsubmit="return confirm('¿Cancelar esta cita?');">
                                         <input type="hidden" name="tab" value="proximas">
-                                        <button type="submit" title="Cancelar" style="background:none;border:none;color:#b91c1c;cursor:pointer;">Cancelar</button>
+                                        <button type="submit" title="Cancelar cita" class="btn-sm btn-danger">Cancelar</button>
                                     </form>
                                 </div>
                             </td>

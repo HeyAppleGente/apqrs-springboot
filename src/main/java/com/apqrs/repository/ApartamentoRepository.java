@@ -1,6 +1,6 @@
 package com.apqrs.repository;
 
-import com.apqrs.entity.Apartamento;
+import com.apqrs.model.Apartamento;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
