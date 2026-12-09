@@ -12,7 +12,7 @@ class EmailServiceTest {
     @Test
     void sinUsuarioNiClaveNoIntentaEnviarYAvisaQueNoEstaConfigurado() {
         JavaMailSender sender = mock(JavaMailSender.class);
-        EmailService servicio = new EmailService(sender, "", "", "");
+        EmailService servicio = new EmailService(sender, "", "", "", "", "");
 
         assertThat(servicio.estaConfigurado()).isFalse();
         assertThat(servicio.enviarCodigoVerificacion("ana@mail.com", "Ana", "123456"))
@@ -22,7 +22,8 @@ class EmailServiceTest {
 
     @Test
     void conUsuarioYClaveSeConsideraConfigurado() {
-        EmailService servicio = new EmailService(mock(JavaMailSender.class), "yo@gmail.com", "abcdefghijklmnop", "");
+        EmailService servicio = new EmailService(
+                mock(JavaMailSender.class), "yo@gmail.com", "abcdefghijklmnop", "", "", "");
         assertThat(servicio.estaConfigurado()).isTrue();
     }
 }
