@@ -20,7 +20,7 @@ public class UsuarioPrincipal extends User {
 
     public UsuarioPrincipal(Usuario u, boolean bloqueado) {
         super(u.getCorreo(), u.getContrasena(),
-                true, true, true, !bloqueado,
+                u.isActivo(), true, true, !bloqueado,
                 List.of(new SimpleGrantedAuthority(u.getRol().getIdRol() == Rol.ADMINISTRADOR
                         ? "ROLE_ADMIN" : "ROLE_RESIDENTE")));
         this.idUsuario = u.getIdUsuario();

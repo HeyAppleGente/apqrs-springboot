@@ -77,8 +77,11 @@ CREATE TABLE Usuario (
   Apartamento_id_apartamento INT NOT NULL,
   NOTIFICACIONES_id_notificaciones INT NULL,
   tipo_ocupante VARCHAR(20) NOT NULL DEFAULT 'Propietario',
+  estado_cuenta VARCHAR(20) NOT NULL DEFAULT 'ACTIVO',
   fecha_registro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (idUsuario),
+  CONSTRAINT uq_usuario_correo UNIQUE (correo),
+  CONSTRAINT uq_usuario_documento UNIQUE (documento),
   CONSTRAINT fk_Usuario_Rol
     FOREIGN KEY (Rol_idRol)
     REFERENCES Rol (idRol),

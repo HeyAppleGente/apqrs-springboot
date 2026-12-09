@@ -71,7 +71,7 @@
             <h1>Nueva contraseña</h1>
             <p class="subtitle" th:text="${'Hola, ' + nombreReset}">Hola</p>
             <div class="error-msg" th:if="${error != null}" th:text="${error}">Error</div>
-            <p class="hint-msg">Tu código fue verificado. Crea tu nueva contraseña (mínimo 6 caracteres).</p>
+            <p class="hint-msg">Tu código fue verificado. Crea tu nueva contraseña (mínimo 8 caracteres).</p>
             <form th:action="@{/recuperar/cambiar}" method="post">
                 <div class="field">
                     <label for="nuevaPassword">Nueva contraseña</label>
@@ -80,7 +80,7 @@
                             <rect x="5" y="11" width="14" height="9" rx="2"/>
                             <path d="M8 11V8a4 4 0 0 1 8 0v3"/>
                         </svg>
-                        <input type="password" id="nuevaPassword" name="nuevaPassword" placeholder="••••••••" minlength="6" required>
+                        <input type="password" id="nuevaPassword" name="nuevaPassword" placeholder="••••••••" minlength="8" autocomplete="new-password" required>
                     </div>
                 </div>
                 <div class="field">
@@ -90,7 +90,7 @@
                             <rect x="5" y="11" width="14" height="9" rx="2"/>
                             <path d="M8 11V8a4 4 0 0 1 8 0v3"/>
                         </svg>
-                        <input type="password" id="confirmarPassword" name="confirmarPassword" placeholder="••••••••" minlength="6" required>
+                        <input type="password" id="confirmarPassword" name="confirmarPassword" placeholder="••••••••" minlength="8" autocomplete="new-password" required>
                     </div>
                 </div>
                 <button type="submit" class="btn-login">Guardar nueva contraseña</button>

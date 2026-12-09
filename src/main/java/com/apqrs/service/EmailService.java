@@ -136,6 +136,15 @@ public class EmailService {
         return enviar(destinatario, "¡Bienvenido al Sistema APQRS!", cuerpo);
     }
 
+    public Resultado enviarAprobacion(String destinatario, String nombre) {
+        String cuerpo = "<div style='font-family:Arial,sans-serif;max-width:480px;margin:0 auto;'>"
+                + "<h2 style='color:#1e3a8a;'>Hola, " + HtmlUtils.htmlEscape(nombre) + "</h2>"
+                + "<p>Administración aprobó tu cuenta del <strong>Sistema APQRS</strong>.</p>"
+                + "<p>Ya puedes iniciar sesión con el correo y la contraseña que registraste.</p>"
+                + "<p style='color:#64748b;font-size:0.85rem;margin-top:24px;'>Si no solicitaste este acceso, contacta a administración.</p></div>";
+        return enviar(destinatario, "Tu cuenta APQRS fue aprobada", cuerpo);
+    }
+
     public Resultado enviarCodigoVerificacion(String destinatario, String nombre, String codigo) {
         String cuerpo = "<div style='font-family:Arial,sans-serif;max-width:480px;margin:0 auto;'>"
                 + "<h2 style='color:#1e3a8a;'>Hola, " + HtmlUtils.htmlEscape(nombre) + "</h2>"

@@ -52,9 +52,7 @@ public class RecuperarController {
             flash.addFlashAttribute("mensaje", "Modo de pruebas: el correo no está configurado, así que el código aparece en la consola del servidor.");
             return true;
         }
-        flash.addFlashAttribute("error", r == EmailService.Resultado.NO_CONFIGURADO
-                ? "El envío de correos todavía no está configurado en el servidor. Contacta a administración."
-                : "No se pudo enviar el correo. Inténtalo de nuevo en unos minutos o contacta a administración.");
+        LOG.warn("No se pudo entregar un correo de recuperación; resultado={}", r);
         return false;
     }
 
@@ -73,15 +71,13 @@ public class RecuperarController {
             flash.addFlashAttribute("error", "Debes ingresar tu correo.");
             return "redirect:/recuperar";
         }
-        Optional<Usuario> u = usuarios.buscarPorCorreo(correoUsuario);
-        if (u.isEmpty()) {
-            flash.addFlashAttribute("error", "No encontramos ninguna cuenta con ese correo.");
-            return "redirect:/recuperar";
-        }
-        String codigo = sesion.iniciar(u.get().getIdUsuario(), u.get().getNombre(), u.get().getCorreo());
-        if (!despacharCodigo(u.get().getCorreo(), u.get().getNombre(), codigo, flash)) {
-            sesion.limpiar();
-        }
+        Optional<Usuario> u = usuarios.buscarPorCorreo(correoUsuario)
+                .filter(Usuario::isActivo);
+        String destino = u.map(Usuario::getCorreo).orElse(correoUsuario.trim());
+        String nombre = u.map(Usuario::getNombre).orElse("usuario");
+        String codigo = sesion.iniciar(u.map(Usuario::getIdUsuario).orElse(null), nombre, destino);
+        if (u.isPresent()) despacharCodigo(destino, nombre, codigo, flash);
+        flash.addFlashAttribute("mensaje", "Si existe una cuenta activa con ese correo, recibirás instrucciones para continuar.");
         return "redirect:/recuperar";
     }
 
@@ -104,9 +100,8 @@ public class RecuperarController {
             return "redirect:/recuperar";
         }
         String codigo = sesion.nuevoCodigo();
-        if (!despacharCodigo(sesion.getCorreo(), sesion.getNombre(), codigo, flash)) {
-            sesion.limpiar();
-        }
+        if (sesion.getIdUsuario() != null) despacharCodigo(sesion.getCorreo(), sesion.getNombre(), codigo, flash);
+        flash.addFlashAttribute("mensaje", "Si la cuenta existe, enviaremos un nuevo código. Revisa también la carpeta de spam.");
         return "redirect:/recuperar";
     }
 
@@ -118,8 +113,8 @@ public class RecuperarController {
             flash.addFlashAttribute("error", "La verificación expiró o no es válida. Por favor intenta de nuevo.");
             return "redirect:/recuperar";
         }
-        if (nuevaPassword == null || nuevaPassword.length() < 6) {
-            flash.addFlashAttribute("error", "La nueva contraseña debe tener al menos 6 caracteres.");
+        if (nuevaPassword == null || nuevaPassword.length() < 8) {
+            flash.addFlashAttribute("error", "La nueva contraseña debe tener al menos 8 caracteres.");
             return "redirect:/recuperar";
         }
         if (!nuevaPassword.equals(confirmarPassword)) {

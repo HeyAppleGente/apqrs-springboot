@@ -10,13 +10,19 @@ Migración del proyecto APQRS (Servlets + JSP + JDBC) a **Spring Boot 3 + Spring
 ## Puesta en marcha (IntelliJ IDEA)
 1. **File → Open** y elige el archivo `pom.xml` → *Open as Project*. Espera a que Maven descargue las dependencias.
 2. **Settings → Build, Execution, Deployment → Compiler → Annotation Processors** → marca *Enable annotation processing* (necesario para Lombok).
-3. En MySQL ejecuta, en este orden: `sql/01_BD.sql`, `sql/02_seguridad_bd.sql` (cambia antes las claves de ejemplo) y `sql/03_migracion_citas_residente.sql`.
+3. En una base nueva ejecuta, en este orden: `sql/01_BD.sql`, `sql/02_seguridad_bd.sql` (cambia antes las claves de ejemplo) y `sql/03_migracion_citas_residente.sql`. Si actualizas una base existente, revisa y ejecuta una sola vez la migración correspondiente antes de desplegar.
 4. **Run → Edit Configurations → ApqrsApplication → Environment variables** y escribe:
    `DB_PASSWORD=la_clave_de_apqrs_app` (opcional: `DB_USER`, `DB_URL`, `MAIL_USER`, `MAIL_PASSWORD`).
 5. Ejecuta `ApqrsApplication` y abre http://localhost:8080
 
 Usuarios de prueba (de `01_BD.sql`): `admin@apqrs.local` / `Admin123*` y `carlos.ramirez@apqrs.local` / `Residente123*`.
 En el primer inicio de sesión cada contraseña antigua se re-guarda automáticamente con BCrypt.
+
+**Solo para desarrollo local:** las cuentas anteriores son datos de demostración. No importes las claves de ejemplo a producción; crea una contraseña administrativa nueva y elimina o reemplaza las cuentas de prueba. Las solicitudes públicas de residentes quedan pendientes hasta que administración las apruebe.
+
+### Actualizar la base MySQL de Railway
+
+Antes de desplegar una versión que gestione aprobaciones, respalda la base de datos Railway y ejecuta `sql/migracion_aprobacion_registros.sql` una sola vez desde un cliente conectado a la base. La migración agrega el estado de cuenta (las cuentas existentes permanecen activas) y restricciones únicas para correo y documento. Primero ejecuta las consultas de duplicados que aparecen al inicio del archivo y corrige cualquier resultado. No despliegues el código nuevo hasta que la migración termine correctamente.
 
 ## Configurar el correo (recuperar contraseña y bienvenidas)
 El sistema envía el código de recuperación **al correo de la cuenta que lo solicita**. Para que salga necesita una cuenta que haga el envío (por ejemplo, tu Gmail):

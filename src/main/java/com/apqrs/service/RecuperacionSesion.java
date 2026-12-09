@@ -53,7 +53,7 @@ public class RecuperacionSesion {
     }
 
     public boolean vigente() {
-        return idUsuario != null && codigo != null && System.currentTimeMillis() - emitidoEn <= vigenciaMs;
+        return codigo != null && System.currentTimeMillis() - emitidoEn <= vigenciaMs;
     }
 
     /** 1 = pedir correo, 2 = pedir código, 3 = nueva contraseña. */
@@ -62,7 +62,7 @@ public class RecuperacionSesion {
             limpiar();
             return 1;
         }
-        return verificado ? 3 : 2;
+        return puedeCambiar() ? 3 : 2;
     }
 
     /** Devuelve true si el código es correcto. Tras 5 fallos el código se invalida. */
@@ -81,7 +81,7 @@ public class RecuperacionSesion {
     }
 
     public boolean puedeCambiar() {
-        return vigente() && verificado;
+        return vigente() && verificado && idUsuario != null;
     }
 
     public void limpiar() {

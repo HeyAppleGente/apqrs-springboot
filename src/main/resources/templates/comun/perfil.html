@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mi Perfil - APQRS</title>
     <link rel="stylesheet" th:href="@{/css/formResidente.css}">
+    <link rel="stylesheet" th:href="@{/css/formulario-residente.css}">
     <link rel="stylesheet" th:href="@{/css/dropdowns.css}">
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
@@ -50,12 +51,21 @@
                             </div>
                             <div class="form-row">
                                 <div class="form-group">
+                                    <label for="actualPassword">Contraseña actual</label>
+                                    <div class="password-container">
+                                        <input type="password" id="actualPassword" name="actualPassword" autocomplete="current-password" placeholder="Necesaria para cambiar la contraseña">
+                                        <button class="password-toggle" type="button" data-toggle-password="actualPassword" aria-label="Mostrar contraseña" aria-pressed="false"><svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg></button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
                                     <label for="nuevaPassword">Nueva contraseña <span class="optional-label">Opcional</span></label>
-                                    <input type="password" id="nuevaPassword" name="nuevaPassword" placeholder="Déjalo en blanco para conservarla" autocomplete="new-password">
+                                    <div class="password-container"><input type="password" id="nuevaPassword" name="nuevaPassword" placeholder="Mínimo 8 caracteres" minlength="8" autocomplete="new-password"><button class="password-toggle" type="button" data-toggle-password="nuevaPassword" aria-label="Mostrar contraseña" aria-pressed="false"><svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg></button></div>
                                 </div>
                                 <div class="form-group">
                                     <label for="confirmarPassword">Confirmar contraseña</label>
-                                    <input type="password" id="confirmarPassword" name="confirmarPassword" autocomplete="new-password">
+                                    <div class="password-container"><input type="password" id="confirmarPassword" name="confirmarPassword" minlength="8" autocomplete="new-password"><button class="password-toggle" type="button" data-toggle-password="confirmarPassword" aria-label="Mostrar contraseña" aria-pressed="false"><svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg></button></div>
                                 </div>
                             </div>
                             <div class="account-form-actions"><button type="submit" class="btn account-save">Guardar cambios</button></div>
@@ -66,5 +76,6 @@
         </main>
     </div>
     <th:block th:replace="~{fragments/layout :: scriptDropdown}"></th:block>
+    <script th:src="@{/js/formulario-residente.js}"></script>
 </body>
 </html>

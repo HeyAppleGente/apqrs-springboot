@@ -31,13 +31,11 @@ public class UsuarioService {
     private final NotificacionService notificaciones;
     private final EmailService correo;
     private final int porPagina;
-    private final String clavePorDefecto;
 
     public UsuarioService(UsuarioRepository usuarios, RolRepository roles, TipoDocumentoRepository tiposDocumento,
                           BloqueRepository bloques, ApartamentoRepository apartamentos, PasswordEncoder encoder,
                           NotificacionService notificaciones, EmailService correo,
-                          @Value("${app.usuarios.por-pagina:5}") int porPagina,
-                          @Value("${app.usuarios.clave-por-defecto}") String clavePorDefecto) {
+                          @Value("${app.usuarios.por-pagina:5}") int porPagina) {
         this.usuarios = usuarios;
         this.roles = roles;
         this.tiposDocumento = tiposDocumento;
@@ -47,11 +45,6 @@ public class UsuarioService {
         this.notificaciones = notificaciones;
         this.correo = correo;
         this.porPagina = porPagina;
-        this.clavePorDefecto = clavePorDefecto;
-    }
-
-    public String getClavePorDefecto() {
-        return clavePorDefecto;
     }
 
     @Transactional(readOnly = true)
@@ -80,24 +73,42 @@ public class UsuarioService {
     public Usuario crearResidente(ResidenteForm f, boolean esRegistroPublico) {
         validarUbicacion(f.getTorre(), f.getNumeroApartamento());
         validarClave(f.getPassword(), true);
-        String mail = f.getCorreo().trim();
+        String mail = f.getCorreo().trim().toLowerCase(Locale.ROOT);
         if (usuarios.existsByCorreoIgnoreCaseOrDocumento(mail, f.getNumeroDocumento().trim())) {
             throw new ReglaNegocioException("El correo o número de documento ya se encuentra registrado.");
         }
         Usuario u = new Usuario();
-        copiarDatos(f, u);
+        copiarDatos(f, u, !esRegistroPublico);
         u.setRol(roles.getReferenceById(Rol.RESIDENTE));
+        u.setEstadoCuenta(esRegistroPublico ? EstadoCuenta.PENDIENTE : EstadoCuenta.ACTIVO);
         u.setContrasena(encoder.encode(f.getPassword()));
         u = usuarios.save(u);
 
         if (esRegistroPublico) {
-            correo.enviarBienvenida(u.getCorreo(), u.getNombre());
-            notificaciones.crearParaAdmin("Nuevo Residente",
-                    "Se ha registrado un nuevo residente: " + u.getNombreCompleto() + " ("
+            notificaciones.crearParaAdmin("Solicitud de registro",
+                    "Pendiente de aprobación: " + u.getNombreCompleto() + " ("
                             + u.getApartamento().getUnidad() + ", " + u.getTipoOcupante() + ").",
                     TipoNotificacion.ADMINISTRACION, null, null);
         }
         return u;
+    }
+
+    public Usuario aprobarRegistro(Integer id) {
+        Usuario u = obtener(id);
+        if (u.isAdmin() || u.getEstadoCuenta() == EstadoCuenta.ACTIVO) {
+            throw new ReglaNegocioException("La cuenta ya está activa o no corresponde a un residente.");
+        }
+        u.setEstadoCuenta(EstadoCuenta.ACTIVO);
+        return usuarios.save(u);
+    }
+
+    public void rechazarRegistro(Integer id) {
+        Usuario u = obtener(id);
+        if (u.isAdmin() || u.getEstadoCuenta() != EstadoCuenta.PENDIENTE) {
+            throw new ReglaNegocioException("La solicitud ya fue atendida o no corresponde a un residente.");
+        }
+        u.setEstadoCuenta(EstadoCuenta.RECHAZADO);
+        usuarios.save(u);
     }
 
     public Usuario actualizarResidente(Integer id, ResidenteForm f) {
@@ -107,23 +118,20 @@ public class UsuarioService {
         if (usuarios.existeEnOtroUsuario(f.getCorreo().trim(), f.getNumeroDocumento().trim(), id)) {
             throw new ReglaNegocioException("El correo o número de documento ya se encuentra registrado.");
         }
-        copiarDatos(f, u);
+        copiarDatos(f, u, true);
         if (f.getPassword() != null && !f.getPassword().isBlank()) {
             u.setContrasena(encoder.encode(f.getPassword()));
         }
         return usuarios.save(u);
     }
 
-    public void resetearContrasena(Integer id) {
-        cambiarContrasena(id, clavePorDefecto);
-    }
-
     public void cambiarContrasena(Integer id, String nuevaClavePlana) {
+        validarClave(nuevaClavePlana, true);
         usuarios.actualizarContrasena(id, encoder.encode(nuevaClavePlana));
     }
 
     /** Perfil: el usuario solo puede cambiar su teléfono y su contraseña. */
-    public void actualizarPerfil(Integer id, String telefono, String nueva, String confirmar) {
+    public void actualizarPerfil(Integer id, String telefono, String actual, String nueva, String confirmar) {
         Usuario u = obtener(id);
         if (telefono != null && !telefono.isBlank()) {
             if (telefono.trim().length() > 45) {
@@ -131,10 +139,16 @@ public class UsuarioService {
             }
             u.setTelefono(telefono.trim());
         }
-        if (nueva != null && !nueva.isBlank()) {
-            if (nueva.length() < 6) {
-                throw new ReglaNegocioException("La nueva contraseña debe tener al menos 6 caracteres.");
-            }
+        boolean cambiaClave = nueva != null && !nueva.isBlank();
+        boolean ingresoClaveActual = actual != null && !actual.isBlank();
+        if (cambiaClave && !encoder.matches(actual == null ? "" : actual, u.getContrasena())) {
+            throw new ReglaNegocioException("La contraseña actual no es correcta.");
+        }
+        if (!cambiaClave && ingresoClaveActual) {
+            throw new ReglaNegocioException("Escribe la nueva contraseña que deseas guardar.");
+        }
+        if (cambiaClave) {
+            validarClave(nueva, true);
             if (!nueva.equals(confirmar)) {
                 throw new ReglaNegocioException("Las contraseñas no coinciden.");
             }
@@ -164,30 +178,39 @@ public class UsuarioService {
     }
 
     /** Pasa los datos del formulario a la entidad. La torre y el apartamento se buscan o se crean. */
-    private void copiarDatos(ResidenteForm f, Usuario u) {
+    private void copiarDatos(ResidenteForm f, Usuario u, boolean permitirCrearUnidad) {
         u.setNombre(f.getNombre().trim());
         u.setApellido(f.getApellido().trim());
         u.setDocumento(f.getNumeroDocumento().trim());
         u.setTelefono(f.getTelefono().trim());
-        u.setCorreo(f.getCorreo().trim());
+        u.setCorreo(f.getCorreo().trim().toLowerCase(Locale.ROOT));
         u.setTipoOcupante(f.getTipoOcupante());
         u.setTipoDocumento(tiposDocumento.findById(f.getTipoDocumento())
                 .orElseThrow(() -> new ReglaNegocioException("Tipo de documento no válido.")));
-        u.setApartamento(buscarOCrearApartamento(f.getTorre().trim(), f.getNumeroApartamento().trim()));
+        u.setApartamento(resolverApartamento(f.getTorre().trim(), f.getNumeroApartamento().trim(), permitirCrearUnidad));
     }
 
-    private Apartamento buscarOCrearApartamento(String nombreTorre, String numero) {
-        Bloque bloque = bloques.findByNombre(nombreTorre).orElseGet(() -> {
+    private Apartamento resolverApartamento(String nombreTorre, String numero, boolean permitirCrear) {
+        Bloque bloque = bloques.findByNombre(nombreTorre).orElse(null);
+        if (bloque == null && !permitirCrear) {
+            throw new ReglaNegocioException("No encontramos esa torre. Verifica la unidad o contacta a administración.");
+        }
+        if (bloque == null) {
             Bloque nuevo = new Bloque();
             nuevo.setNombre(nombreTorre);
-            return bloques.save(nuevo);
-        });
-        return apartamentos.findByNumeroAndBloqueIdBloque(numero, bloque.getIdBloque()).orElseGet(() -> {
+            bloque = bloques.save(nuevo);
+        }
+        Optional<Apartamento> existente = apartamentos.findByNumeroAndBloqueIdBloque(numero, bloque.getIdBloque());
+        if (existente.isPresent()) {
+            return existente.get();
+        }
+        if (!permitirCrear) {
+            throw new ReglaNegocioException("No encontramos ese apartamento en la torre indicada. Contacta a administración.");
+        }
             Apartamento a = new Apartamento();
             a.setNumero(numero);
             a.setBloque(bloque);
             return apartamentos.save(a);
-        });
     }
 
     // ------------------------------------------------------------------ listado con filtros y paginación
@@ -196,14 +219,16 @@ public class UsuarioService {
     public static class PaginaResidentes {
         private final List<Usuario> residentes;
         private final int totalResidentes, propietarios, arrendatarios, porcentajeOcupacion;
+        private final int pendientes;
         private final int pagina, totalPaginas, desde, hasta, totalFiltrados;
 
-        PaginaResidentes(List<Usuario> residentes, int totalResidentes, int propietarios, int arrendatarios,
+        PaginaResidentes(List<Usuario> residentes, int totalResidentes, int propietarios, int arrendatarios, int pendientes,
                          int porcentajeOcupacion, int pagina, int totalPaginas, int desde, int hasta, int totalFiltrados) {
             this.residentes = residentes;
             this.totalResidentes = totalResidentes;
             this.propietarios = propietarios;
             this.arrendatarios = arrendatarios;
+            this.pendientes = pendientes;
             this.porcentajeOcupacion = porcentajeOcupacion;
             this.pagina = pagina;
             this.totalPaginas = totalPaginas;
@@ -240,13 +265,15 @@ public class UsuarioService {
         int hasta = Math.min(desde + porPagina, totalFiltrados);
         List<Usuario> pagActual = desde < hasta ? filtrados.subList(desde, hasta) : List.of();
 
-        int arrendatarios = (int) todos.stream().filter(Usuario::isArrendatario).count();
+        List<Usuario> activos = todos.stream().filter(Usuario::isActivo).toList();
+        int pendientes = (int) todos.stream().filter(u -> u.getEstadoCuenta() == EstadoCuenta.PENDIENTE).count();
+        int arrendatarios = (int) activos.stream().filter(Usuario::isArrendatario).count();
         Set<Integer> ocupados = new HashSet<>();
-        todos.forEach(u -> ocupados.add(u.getApartamento().getIdApartamento()));
+        activos.forEach(u -> ocupados.add(u.getApartamento().getIdApartamento()));
         long totalAptos = apartamentos.count();
         int ocupacion = totalAptos > 0 ? (int) Math.round(ocupados.size() * 100.0 / totalAptos) : 0;
 
-        return new PaginaResidentes(pagActual, todos.size(), todos.size() - arrendatarios, arrendatarios, ocupacion,
+        return new PaginaResidentes(pagActual, activos.size(), activos.size() - arrendatarios, arrendatarios, pendientes, ocupacion,
                 pag, totalPaginas, totalFiltrados == 0 ? 0 : desde + 1, hasta, totalFiltrados);
     }
 
@@ -255,7 +282,7 @@ public class UsuarioService {
     public String exportarCsv() {
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         StringBuilder sb = new StringBuilder("\uFEFFNombre,Unidad,Correo,Telefono,Estado,FechaRegistro\n");
-        for (Usuario u : listarResidentes()) {
+        for (Usuario u : listarResidentes().stream().filter(Usuario::isActivo).toList()) {
             sb.append(csv(u.getNombreCompleto())).append(',')
               .append(csv(u.getApartamento().getUnidad())).append(',')
               .append(csv(u.getCorreo())).append(',')

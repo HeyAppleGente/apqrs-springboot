@@ -30,6 +30,7 @@
             <span th:case="'credenciales'">Correo o contraseña incorrectos.</span>
             <span th:case="'vacio'">Debes ingresar correo y contraseña.</span>
             <span th:case="'bloqueado'" th:text="${'Demasiados intentos fallidos. Por seguridad, espera ' + (param.min != null ? param.min[0] : 'unos') + ' minuto(s) antes de volver a intentar.'}">Bloqueado</span>
+            <span th:case="'pendiente'">Tu cuenta está pendiente de aprobación o deshabilitada. Contacta a administración.</span>
             <span th:case="*">Ocurrió un error al iniciar sesión. Intenta de nuevo.</span>
           </th:block>
         </div>

@@ -33,6 +33,7 @@
                 <div class="card"><div class="stat-label">Propietarios</div><div class="stat-value" th:text="${pag.propietarios}">0</div></div>
                 <div class="card"><div class="stat-label">Arrendatarios</div><div class="stat-value" th:text="${pag.arrendatarios}">0</div></div>
                 <div class="card"><div class="stat-label">Unidades Ocupadas</div><div class="stat-value stat-value-success" th:text="${pag.porcentajeOcupacion + '%'}">0%</div></div>
+                <div class="card"><div class="stat-label">Solicitudes pendientes</div><div class="stat-value" th:text="${pag.pendientes}">0</div></div>
             </div>
 
             <div class="panel">
@@ -52,7 +53,7 @@
 
                 <table class="usuarios-table" th:unless="${#lists.isEmpty(pag.residentes)}">
                     <thead>
-                        <tr><th>Nombre</th><th>Unidad</th><th>Correo</th><th>Teléfono</th><th>Estado</th><th>Fecha Registro</th><th>Acciones</th></tr>
+                        <tr><th>Nombre</th><th>Unidad</th><th>Correo</th><th>Teléfono</th><th>Ocupación</th><th>Cuenta</th><th>Fecha Registro</th><th>Acciones</th></tr>
                     </thead>
                     <tbody>
                         <tr th:each="u : ${pag.residentes}">
@@ -60,15 +61,18 @@
                             <td data-label="Unidad" th:text="${u.apartamento.unidad}">Torre - Apto</td>
                             <td data-label="Correo" class="cell-muted" th:text="${u.correo}">correo</td>
                             <td data-label="Teléfono" class="cell-muted" th:text="${u.telefono}">300</td>
-                            <td data-label="Estado"><span class="badge-pill" th:classappend="${u.arrendatario} ? 'badge-arrendatario' : 'badge-propietario'" th:text="${u.tipoOcupante}">Propietario</span></td>
+                            <td data-label="Ocupación"><span class="badge-pill" th:classappend="${u.arrendatario} ? 'badge-arrendatario' : 'badge-propietario'" th:text="${u.tipoOcupante}">Propietario</span></td>
+                            <td data-label="Cuenta"><span class="badge-pill" th:classappend="${u.estadoCuenta.name() == 'ACTIVO'} ? 'badge-propietario' : (${u.estadoCuenta.name() == 'PENDIENTE'} ? 'badge-arrendatario' : '')" th:text="${u.estadoCuenta.etiqueta}">Activa</span></td>
                             <td data-label="Registro" class="cell-muted" th:text="${#temporals.format(u.fechaRegistro, 'yyyy-MM-dd')}">2026-01-01</td>
                             <td data-label="Acciones">
                                 <div class="row-actions">
                                     <a th:href="@{/admin/usuarios/{id}(id=${u.idUsuario})}" title="Ver">Ver</a>
                                     <a th:href="@{/admin/usuarios/{id}/editar(id=${u.idUsuario})}" title="Editar">Editar</a>
-                                    <form method="post" th:action="@{/admin/usuarios/{id}/resetear(id=${u.idUsuario})}" class="inline-form"
-                                          onsubmit="return confirm('¿Restablecer la contraseña de este residente al valor por defecto?');">
-                                        <button type="submit" title="Restablecer contraseña">Restablecer clave</button>
+                                    <form th:if="${u.estadoCuenta.name() != 'ACTIVO'}" method="post" th:action="@{/admin/usuarios/{id}/aprobar(id=${u.idUsuario})}" class="inline-form">
+                                        <button type="submit" th:text="${u.estadoCuenta.name() == 'RECHAZADO'} ? 'Reactivar' : 'Aprobar'" title="Aprobar o reactivar cuenta">Aprobar</button>
+                                    </form>
+                                    <form th:if="${u.estadoCuenta.name() == 'PENDIENTE'}" method="post" th:action="@{/admin/usuarios/{id}/rechazar(id=${u.idUsuario})}" class="inline-form" onsubmit="return confirm('¿Rechazar esta solicitud de registro?');">
+                                        <button type="submit" title="Rechazar solicitud">Rechazar</button>
                                     </form>
                                 </div>
                             </td>

@@ -28,6 +28,7 @@
                 <div><span class="detail-label">Documento</span><span class="detail-value" th:text="${residente.documento}">123</span></div>
                 <div><span class="detail-label">Teléfono</span><span class="detail-value" th:text="${residente.telefono}">300</span></div>
                 <div><span class="detail-label">Correo</span><span class="detail-value" th:text="${residente.correo}">correo</span></div>
+                <div><span class="detail-label">Estado de la cuenta</span><span class="detail-value" th:text="${residente.estadoCuenta.etiqueta}">Activa</span></div>
                 <div><span class="detail-label">Fecha de registro</span><span class="detail-value" th:text="${#temporals.format(residente.fechaRegistro, 'yyyy-MM-dd')}">2026-01-01</span></div>
             </div>
         </div>

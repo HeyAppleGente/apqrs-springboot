@@ -27,10 +27,11 @@ public class PerfilController {
 
     @PostMapping("/perfil")
     public String actualizar(@AuthenticationPrincipal UsuarioPrincipal p, @RequestParam(required = false) String telefono,
+                             @RequestParam(required = false) String actualPassword,
                              @RequestParam(required = false) String nuevaPassword,
                              @RequestParam(required = false) String confirmarPassword, RedirectAttributes flash) {
         try {
-            usuarios.actualizarPerfil(p.getIdUsuario(), telefono, nuevaPassword, confirmarPassword);
+            usuarios.actualizarPerfil(p.getIdUsuario(), telefono, actualPassword, nuevaPassword, confirmarPassword);
             flash.addFlashAttribute("mensaje", "Tus datos se actualizaron correctamente.");
         } catch (ReglaNegocioException e) {
             flash.addFlashAttribute("error", e.getMessage());

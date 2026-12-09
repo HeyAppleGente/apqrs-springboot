@@ -7,7 +7,10 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "Usuario")
+@Table(name = "Usuario", uniqueConstraints = {
+        @UniqueConstraint(name = "uq_usuario_correo", columnNames = "correo"),
+        @UniqueConstraint(name = "uq_usuario_documento", columnNames = "documento")
+})
 @Getter @Setter
 public class Usuario {
 
@@ -50,6 +53,10 @@ public class Usuario {
     @Column(name = "tipo_ocupante", nullable = false, length = 20)
     private String tipoOcupante = "Propietario";
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estado_cuenta", nullable = false, length = 20)
+    private EstadoCuenta estadoCuenta = EstadoCuenta.ACTIVO;
+
     @Column(name = "fecha_registro", nullable = false)
     private LocalDateTime fechaRegistro = LocalDateTime.now();
 
@@ -66,6 +73,10 @@ public class Usuario {
 
     public boolean isAdmin() {
         return rol != null && rol.getIdRol() == Rol.ADMINISTRADOR;
+    }
+
+    public boolean isActivo() {
+        return estadoCuenta == EstadoCuenta.ACTIVO;
     }
 
     public boolean isArrendatario() {

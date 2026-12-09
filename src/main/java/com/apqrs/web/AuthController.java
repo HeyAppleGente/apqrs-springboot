@@ -65,7 +65,7 @@ public class AuthController {
             model.addAttribute("error", e.getMessage());
             return "auth/registro";
         }
-        flash.addFlashAttribute("mensaje", "¡Cuenta de residente creada con éxito! Ya puedes iniciar sesión.");
+        flash.addFlashAttribute("mensaje", "Recibimos tu solicitud. Podrás iniciar sesión cuando administración apruebe tu cuenta.");
         return "redirect:/login";
     }
 }

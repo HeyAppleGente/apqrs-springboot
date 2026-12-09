@@ -70,10 +70,11 @@ public class DashboardService {
         List<Pqrs> todas = pqrs.findAllByOrderByFechaRegistroDesc();
         List<Cita> todasCitas = citas.findAllByOrderByFechaDescHoraDesc();
         List<Usuario> residentes = usuarios.findByRolIdRolOrderByNombreAscApellidoAsc(Rol.RESIDENTE);
+        List<Usuario> activos = residentes.stream().filter(Usuario::isActivo).toList();
         LocalDate hoy = LocalDate.now();
         LocalDateTime ahora = LocalDateTime.now();
 
-        p.residentesActivos = residentes.size();
+        p.residentesActivos = activos.size();
         long resueltas = 0, conTiempo = 0, sumaHoras = 0;
         for (Pqrs q : todas) {
             if (!q.isResuelta()) {
@@ -106,7 +107,7 @@ public class DashboardService {
             else if (c.getFecha().getMonth() == mesPasado.getMonth() && c.getFecha().getYear() == mesPasado.getYear()) p.citasMesAnterior++;
         }
         Set<Integer> ocupados = new HashSet<>();
-        residentes.forEach(r -> ocupados.add(r.getApartamento().getIdApartamento()));
+        activos.forEach(r -> ocupados.add(r.getApartamento().getIdApartamento()));
         long totalAptos = apartamentos.count();
         p.porcentajeOcupacion = totalAptos > 0 ? (int) Math.round(ocupados.size() * 100.0 / totalAptos) : 0;
         p.tasaRespuesta = todas.isEmpty() ? 0 : (int) Math.round(resueltas * 100.0 / todas.size());
@@ -126,7 +127,7 @@ public class DashboardService {
             eventos.add(new Evento(momento, c.isConfirmada() ? "Cita gestionada" : "Nueva cita solicitada",
                     c.getUsuario().getNombreCompleto() + " · " + c.getFecha(), "cita"));
         }
-        for (Usuario r : residentes) {
+        for (Usuario r : activos) {
             eventos.add(new Evento(r.getFechaRegistro(), "Nuevo residente registrado",
                     r.getNombreCompleto() + " · Apto " + r.getApartamento().getNumero(), "residente"));
         }

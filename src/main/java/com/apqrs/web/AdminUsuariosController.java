@@ -2,6 +2,7 @@ package com.apqrs.web;
 
 import com.apqrs.model.Usuario;
 import com.apqrs.service.CitaService;
+import com.apqrs.service.EmailService;
 import com.apqrs.service.PqrsService;
 import com.apqrs.service.ReglaNegocioException;
 import com.apqrs.service.UsuarioService;
@@ -26,11 +27,13 @@ public class AdminUsuariosController {
     private final UsuarioService usuarios;
     private final PqrsService pqrs;
     private final CitaService citas;
+    private final EmailService correo;
 
-    public AdminUsuariosController(UsuarioService usuarios, PqrsService pqrs, CitaService citas) {
+    public AdminUsuariosController(UsuarioService usuarios, PqrsService pqrs, CitaService citas, EmailService correo) {
         this.usuarios = usuarios;
         this.pqrs = pqrs;
         this.citas = citas;
+        this.correo = correo;
     }
 
     @GetMapping
@@ -112,10 +115,28 @@ public class AdminUsuariosController {
         return "redirect:/admin/usuarios";
     }
 
-    @PostMapping("/{id}/resetear")
-    public String resetear(@PathVariable Integer id, RedirectAttributes flash) {
-        usuarios.resetearContrasena(id);
-        flash.addFlashAttribute("mensaje", "Contraseña restablecida a \"" + usuarios.getClavePorDefecto() + "\".");
+    @PostMapping("/{id}/aprobar")
+    public String aprobar(@PathVariable Integer id, RedirectAttributes flash) {
+        try {
+            Usuario residente = usuarios.aprobarRegistro(id);
+            EmailService.Resultado envio = correo.enviarAprobacion(residente.getCorreo(), residente.getNombre());
+            flash.addFlashAttribute("mensaje", envio == EmailService.Resultado.ENVIADO
+                    ? "Cuenta aprobada. Se notificó al residente por correo."
+                    : "Cuenta aprobada. El residente ya puede iniciar sesión; no se pudo enviar el correo de aviso.");
+        } catch (ReglaNegocioException e) {
+            flash.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/admin/usuarios";
+    }
+
+    @PostMapping("/{id}/rechazar")
+    public String rechazar(@PathVariable Integer id, RedirectAttributes flash) {
+        try {
+            usuarios.rechazarRegistro(id);
+            flash.addFlashAttribute("mensaje", "Solicitud rechazada. La cuenta no puede iniciar sesión.");
+        } catch (ReglaNegocioException e) {
+            flash.addFlashAttribute("error", e.getMessage());
+        }
         return "redirect:/admin/usuarios";
     }
 

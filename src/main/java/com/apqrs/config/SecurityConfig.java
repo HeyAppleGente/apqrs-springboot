@@ -40,7 +40,7 @@ public class SecurityConfig {
             .authenticationProvider(provider)
             .authorizeHttpRequests(auth -> auth
                 // Páginas públicas
-                .requestMatchers("/css/**", "/error", "/login", "/registro", "/recuperar/**").permitAll()
+                .requestMatchers("/css/**", "/js/**", "/images/**", "/favicon.ico", "/error", "/login", "/registro", "/recuperar/**").permitAll()
                 // Por rol
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/residente/**").hasRole("RESIDENTE")

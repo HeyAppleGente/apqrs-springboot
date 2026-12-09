@@ -3,6 +3,7 @@ package com.apqrs.security;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.stereotype.Component;
 
@@ -25,6 +26,8 @@ public class LoginFailureHandler implements AuthenticationFailureHandler {
         String destino;
         if (email == null || email.isBlank()) {
             destino = "/login?error=vacio";
+        } else if (exception instanceof DisabledException) {
+            destino = "/login?error=pendiente";
         } else if (intentos.estaBloqueado(email)) {
             destino = "/login?error=bloqueado&min=" + intentos.minutosRestantes(email);
         } else {
