@@ -40,7 +40,7 @@ public class PerfilController {
 
     @GetMapping("/configuracion")
     public String configuracion() {
-        return "comun/configuracion";
+        return "redirect:/perfil";
     }
 
     @GetMapping("/ayuda")

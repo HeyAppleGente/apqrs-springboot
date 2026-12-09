@@ -12,47 +12,57 @@
     <th:block th:replace="~{fragments/layout :: sidebar('perfil')}"></th:block>
     <div class="main-wrapper">
         <th:block th:replace="~{fragments/layout :: header}"></th:block>
-        <main class="content">
-    <div class="wrap">
-        <div class="topbar">
-            <a th:href="@{/}">&larr; Volver al panel</a>
-        </div>
-        <div class="card">
-            <h1>Mi Perfil</h1>
-            <p class="sub">
-                <span th:text="${usuarioActual.rolEtiqueta}">Residente</span>
-                <span th:if="${!usuarioActual.admin}" th:text="${' · ' + usuarioActual.apartamento.unidad}"> · Torre 1 - Apto 101</span>
-            </p>
-            <div class="alert alert-success" th:if="${mensaje != null}" th:text="${mensaje}">Ok</div>
-            <div class="alert alert-danger" th:if="${error != null}" th:text="${error}">Error</div>
-            <div class="detail-grid">
-                <div><span class="detail-label">Nombre completo</span><span class="detail-value" th:text="${usuarioActual.nombreCompleto}">Nombre</span></div>
-                <div><span class="detail-label">Documento</span><span class="detail-value" th:text="${usuarioActual.documento}">123</span></div>
-                <div><span class="detail-label">Correo</span><span class="detail-value" th:text="${usuarioActual.correo}">correo</span></div>
-                <div><span class="detail-label">Rol</span><span class="detail-value" th:text="${usuarioActual.rolEtiqueta}">Rol</span></div>
+        <main class="content account-content">
+            <div class="account-page">
+                <div class="account-heading">
+                    <span class="account-eyebrow">CUENTA</span>
+                    <h1>Mi perfil</h1>
+                    <p>Consulta tu información y administra tus datos de acceso desde un solo lugar.</p>
+                </div>
+
+                <div class="alert alert-success" th:if="${mensaje != null}" th:text="${mensaje}">Tus cambios se guardaron.</div>
+                <div class="alert alert-danger" th:if="${error != null}" th:text="${error}">No se pudieron guardar los cambios.</div>
+
+                <div class="account-grid">
+                    <section class="card account-card" aria-labelledby="account-info-title">
+                        <div class="account-card-heading">
+                            <span class="account-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+                            <div><h2 id="account-info-title">Información de la cuenta</h2><p>Datos asociados a tu usuario</p></div>
+                        </div>
+                        <dl class="account-details">
+                            <div><dt>Nombre completo</dt><dd th:text="${usuarioActual.nombreCompleto}">Nombre</dd></div>
+                            <div><dt>Documento</dt><dd th:text="${usuarioActual.documento}">Documento</dd></div>
+                            <div><dt>Correo electrónico</dt><dd th:text="${usuarioActual.correo}">correo</dd></div>
+                            <div><dt>Rol</dt><dd th:text="${usuarioActual.rolEtiqueta}">Rol</dd></div>
+                            <div th:if="${!usuarioActual.admin}"><dt>Unidad</dt><dd th:text="${usuarioActual.apartamento.unidad}">Unidad</dd></div>
+                        </dl>
+                    </section>
+
+                    <section class="card account-card" aria-labelledby="account-edit-title">
+                        <div class="account-card-heading">
+                            <span class="account-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></span>
+                            <div><h2 id="account-edit-title">Contacto y seguridad</h2><p>Actualiza tu teléfono o contraseña</p></div>
+                        </div>
+                        <form class="account-form" method="post" th:action="@{/perfil}">
+                            <div class="form-group">
+                                <label for="telefono">Teléfono</label>
+                                <input type="text" id="telefono" name="telefono" th:value="${usuarioActual.telefono}" maxlength="45" autocomplete="tel">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="nuevaPassword">Nueva contraseña <span class="optional-label">Opcional</span></label>
+                                    <input type="password" id="nuevaPassword" name="nuevaPassword" placeholder="Déjalo en blanco para conservarla" autocomplete="new-password">
+                                </div>
+                                <div class="form-group">
+                                    <label for="confirmarPassword">Confirmar contraseña</label>
+                                    <input type="password" id="confirmarPassword" name="confirmarPassword" autocomplete="new-password">
+                                </div>
+                            </div>
+                            <div class="account-form-actions"><button type="submit" class="btn account-save">Guardar cambios</button></div>
+                        </form>
+                    </section>
+                </div>
             </div>
-        </div>
-        <div class="card">
-            <h2 class="section-mini-title">Actualizar datos</h2>
-            <form method="post" th:action="@{/perfil}">
-                <div class="form-group">
-                    <label for="telefono">Teléfono</label>
-                    <input type="text" id="telefono" name="telefono" th:value="${usuarioActual.telefono}" maxlength="45">
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="nuevaPassword">Nueva contraseña (opcional)</label>
-                        <input type="password" id="nuevaPassword" name="nuevaPassword" placeholder="Déjalo en blanco para no cambiarla" autocomplete="new-password">
-                    </div>
-                    <div class="form-group">
-                        <label for="confirmarPassword">Confirmar contraseña</label>
-                        <input type="password" id="confirmarPassword" name="confirmarPassword" autocomplete="new-password">
-                    </div>
-                </div>
-                <button type="submit" class="btn">Guardar cambios</button>
-            </form>
-        </div>
-    </div>
         </main>
     </div>
     <th:block th:replace="~{fragments/layout :: scriptDropdown}"></th:block>
