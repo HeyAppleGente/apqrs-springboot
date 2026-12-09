@@ -1,0 +1,27 @@
+.password-container,
+.password-control { position: relative; }
+.password-container .password-input,
+.password-control input { padding-right: 3rem !important; }
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: .55rem;
+    z-index: 2;
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: .45rem;
+    color: #64748b;
+    background: transparent;
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+.password-toggle:hover { color: #1e3a8a; background: #eff6ff; }
+.password-toggle:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; }
+.password-toggle svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.password-toggle .eye-off-icon { display: none; }
+.password-toggle[aria-pressed="true"] .eye-icon { display: none; }
+.password-toggle[aria-pressed="true"] .eye-off-icon { display: block; }

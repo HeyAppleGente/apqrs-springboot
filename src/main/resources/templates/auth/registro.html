@@ -11,6 +11,7 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" th:href="@{/css/auth.css}">
+    <link rel="stylesheet" th:href="@{/css/formulario-residente.css}">
 </head>
 <body>
 
@@ -49,8 +50,9 @@
                         <label>Número de Documento <span class="req">*</span></label>
                         <div class="input-container">
                             <i data-lucide="hash" class="input-icon"></i>
-                            <input type="text" name="numeroDocumento" th:value="*{numeroDocumento}" class="has-icon" placeholder="Ej. 1000000001" required>
+                            <input type="text" name="numeroDocumento" th:value="*{numeroDocumento}" class="has-icon" placeholder="Ej. 1000000001" inputmode="numeric" pattern="[0-9]{5,20}" maxlength="20" data-document-input required>
                         </div>
+                        <span class="field-hint">Solo dígitos; para pasaporte se permiten letras y números.</span>
                     </div>
                 </div>
 
@@ -65,15 +67,17 @@
                         <label>Nombre <span class="req">*</span></label>
                         <div class="input-container">
                             <i data-lucide="user" class="input-icon"></i>
-                            <input type="text" name="nombre" th:value="*{nombre}" class="has-icon" placeholder="Ej. Carlos" required>
+                            <input type="text" name="nombre" th:value="*{nombre}" class="has-icon" placeholder="Ej. Carlos" autocomplete="given-name" pattern="[A-Za-zÀ-ÖØ-öø-ÿ]+([ '-][A-Za-zÀ-ÖØ-öø-ÿ]+)*" maxlength="45" data-filter="letters" required>
                         </div>
+                        <span class="field-hint">Usa letras, espacios o guiones.</span>
                     </div>
                     <div class="form-group">
                         <label>Apellido <span class="req">*</span></label>
                         <div class="input-container">
                             <i data-lucide="user" class="input-icon"></i>
-                            <input type="text" name="apellido" th:value="*{apellido}" class="has-icon" placeholder="Ej. Ramírez" required>
+                            <input type="text" name="apellido" th:value="*{apellido}" class="has-icon" placeholder="Ej. Ramírez" autocomplete="family-name" pattern="[A-Za-zÀ-ÖØ-öø-ÿ]+([ '-][A-Za-zÀ-ÖØ-öø-ÿ]+)*" maxlength="45" data-filter="letters" required>
                         </div>
+                        <span class="field-hint">Usa letras, espacios o guiones.</span>
                     </div>
                 </div>
 
@@ -93,7 +97,7 @@
                             <label>Torre / Bloque <span class="req">*</span></label>
                             <div class="input-container">
                                 <i data-lucide="building" class="input-icon"></i>
-                                <input type="text" name="torre" th:value="*{torre}" class="has-icon" placeholder="Ej. 4, B, Interior 15..." required>
+                                <input type="text" name="torre" th:value="*{torre}" class="has-icon" placeholder="Ej. 4, B, Interior 15..." maxlength="45" required>
                             </div>
                             <span class="field-hint">Las torres 1, 10 y 32 solo tienen 2 apartamentos por piso (101, 102, 201, 202... hasta el 5º piso).</span>
                         </div>
@@ -101,8 +105,9 @@
                             <label>Número de Apartamento <span class="req">*</span></label>
                             <div class="input-container">
                                 <i data-lucide="hash" class="input-icon"></i>
-                                <input type="text" name="numeroApartamento" th:value="*{numeroApartamento}" class="has-icon" placeholder="Ej. 403" required>
+                                <input type="text" name="numeroApartamento" th:value="*{numeroApartamento}" class="has-icon" placeholder="Ej. 403" inputmode="numeric" pattern="[0-9]{1,5}" maxlength="5" data-filter="digits" required>
                             </div>
+                            <span class="field-hint">Ingresa solo números.</span>
                         </div>
                     </div>
                     <div class="grid-2" style="margin-top:16px;">
@@ -127,22 +132,38 @@
                         <label>Teléfono <span class="req">*</span></label>
                         <div class="input-container">
                             <i data-lucide="phone" class="input-icon"></i>
-                            <input type="tel" name="telefono" th:value="*{telefono}" class="has-icon" placeholder="Ej. 3000000001" required>
+                            <input type="tel" name="telefono" th:value="*{telefono}" class="has-icon" placeholder="Ej. 3000000001" autocomplete="tel" inputmode="numeric" pattern="[0-9]{7,15}" maxlength="15" data-filter="digits" required>
                         </div>
+                        <span class="field-hint">Entre 7 y 15 dígitos, sin espacios.</span>
                     </div>
                     <div class="form-group">
                         <label>Correo Electrónico <span class="req">*</span></label>
                         <div class="input-container">
                             <i data-lucide="mail" class="input-icon"></i>
-                            <input type="email" name="correo" th:value="*{correo}" class="has-icon" placeholder="correo@ejemplo.com" required>
+                            <input type="email" name="correo" th:value="*{correo}" class="has-icon" placeholder="correo@ejemplo.com" maxlength="45" autocomplete="email" required>
                         </div>
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Contraseña <span class="req">*</span></label>
-                    <div class="input-container">
+                    <label for="password">Contraseña <span class="req">*</span></label>
+                    <div class="input-container password-container">
                         <i data-lucide="lock" class="input-icon"></i>
-                        <input type="password" name="password" minlength="8" class="has-icon" placeholder="Mínimo 8 caracteres" required>
+                        <input type="password" id="password" name="password" minlength="8" class="has-icon password-input" placeholder="Mínimo 8 caracteres" autocomplete="new-password" required>
+                        <button class="password-toggle" type="button" data-toggle-password="password" aria-label="Mostrar contraseña" aria-pressed="false">
+                            <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg class="eye-off-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="confirmarPassword">Confirmar contraseña <span class="req">*</span></label>
+                    <div class="input-container password-container">
+                        <i data-lucide="lock" class="input-icon"></i>
+                        <input type="password" id="confirmarPassword" name="confirmarPassword" minlength="8" class="has-icon password-input" placeholder="Escribe de nuevo tu contraseña" autocomplete="new-password" required>
+                        <button class="password-toggle" type="button" data-toggle-password="confirmarPassword" aria-label="Mostrar contraseña" aria-pressed="false">
+                            <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg class="eye-off-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg>
+                        </button>
                     </div>
                 </div>
 
@@ -155,6 +176,7 @@
         </div>
     </div>
 
+    <script th:src="@{/js/formulario-residente.js}"></script>
     <script>
         lucide.createIcons();
     </script>

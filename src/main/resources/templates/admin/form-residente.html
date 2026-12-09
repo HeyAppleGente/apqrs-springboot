@@ -7,6 +7,7 @@
     <link rel="stylesheet" th:href="@{/css/formResidente.css}">
     <link rel="stylesheet" th:href="@{/css/dropdowns.css}">
     <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/formulario-residente.css}">
 </head>
 <body>
     <th:block th:replace="~{fragments/layout :: sidebarAdmin('usuarios')}"></th:block>
@@ -22,8 +23,8 @@
 
             <form method="post" th:object="${form}" th:action="${editar} ? @{/admin/usuarios/{id}(id=${idEditar})} : @{/admin/usuarios}">
                 <div class="form-row">
-                    <div class="form-group"><label for="nombre">Nombre</label><input type="text" id="nombre" name="nombre" th:value="*{nombre}" required></div>
-                    <div class="form-group"><label for="apellido">Apellido</label><input type="text" id="apellido" name="apellido" th:value="*{apellido}" required></div>
+                    <div class="form-group"><label for="nombre">Nombre</label><input type="text" id="nombre" name="nombre" th:value="*{nombre}" autocomplete="given-name" pattern="[A-Za-zÀ-ÖØ-öø-ÿ]+([ '-][A-Za-zÀ-ÖØ-öø-ÿ]+)*" maxlength="45" data-filter="letters" required></div>
+                    <div class="form-group"><label for="apellido">Apellido</label><input type="text" id="apellido" name="apellido" th:value="*{apellido}" autocomplete="family-name" pattern="[A-Za-zÀ-ÖØ-öø-ÿ]+([ '-][A-Za-zÀ-ÖØ-öø-ÿ]+)*" maxlength="45" data-filter="letters" required></div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
@@ -33,19 +34,19 @@
                                     th:selected="${form.tipoDocumento != null and form.tipoDocumento == td.idTipoDocumento}">Cédula</option>
                         </select>
                     </div>
-                    <div class="form-group"><label for="numeroDocumento">Número de documento</label><input type="text" id="numeroDocumento" name="numeroDocumento" th:value="*{numeroDocumento}" required></div>
+                    <div class="form-group"><label for="numeroDocumento">Número de documento</label><input type="text" id="numeroDocumento" name="numeroDocumento" th:value="*{numeroDocumento}" inputmode="numeric" pattern="[0-9]{5,20}" maxlength="20" data-document-input required><span class="field-hint">Solo dígitos; para pasaporte se permiten letras y números.</span></div>
                 </div>
                 <div class="form-row">
-                    <div class="form-group"><label for="telefono">Teléfono</label><input type="text" id="telefono" name="telefono" th:value="*{telefono}" required></div>
+                    <div class="form-group"><label for="telefono">Teléfono</label><input type="tel" id="telefono" name="telefono" th:value="*{telefono}" autocomplete="tel" inputmode="numeric" pattern="[0-9]{7,15}" maxlength="15" data-filter="digits" required><span class="field-hint">Entre 7 y 15 dígitos.</span></div>
                     <div class="form-group"><label for="correo">Correo</label><input type="email" id="correo" name="correo" th:value="*{correo}" maxlength="45" required></div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
                         <label for="torre">Torre / Bloque</label>
-                        <input type="text" id="torre" name="torre" th:value="*{torre}" required placeholder="Ej: 4, B, Torre Norte...">
+                        <input type="text" id="torre" name="torre" th:value="*{torre}" maxlength="45" required placeholder="Ej: 4, B, Torre Norte...">
                         <span class="field-hint">Si la torre no existe todavía, se crea automáticamente. Las torres 1, 10 y 32 solo tienen 2 apartamentos por piso.</span>
                     </div>
-                    <div class="form-group"><label for="numeroApartamento">Número de apartamento</label><input type="text" id="numeroApartamento" name="numeroApartamento" th:value="*{numeroApartamento}" required placeholder="Ej: 501"></div>
+                    <div class="form-group"><label for="numeroApartamento">Número de apartamento</label><input type="text" id="numeroApartamento" name="numeroApartamento" th:value="*{numeroApartamento}" inputmode="numeric" pattern="[0-9]{1,5}" maxlength="5" data-filter="digits" required placeholder="Ej: 501"><span class="field-hint">Ingresa solo números.</span></div>
                 </div>
                 <div class="form-group">
                     <label for="tipoOcupante">Tipo de ocupante</label>
@@ -56,8 +57,25 @@
                 </div>
                 <div class="form-group">
                     <label for="password" th:text="${editar} ? 'Nueva contraseña (opcional)' : 'Contraseña'">Contraseña</label>
-                    <input type="password" id="password" name="password" minlength="8" th:required="${!editar}"
-                           th:placeholder="${editar} ? 'Déjalo en blanco para mantener la actual' : 'Mínimo 8 caracteres'">
+                    <div class="password-control">
+                        <input type="password" id="password" name="password" minlength="8" th:required="${!editar}"
+                               th:placeholder="${editar} ? 'Déjalo en blanco para mantener la actual' : 'Mínimo 8 caracteres'" autocomplete="new-password">
+                        <button class="password-toggle" type="button" data-toggle-password="password" aria-label="Mostrar contraseña" aria-pressed="false">
+                            <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg class="eye-off-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="confirmarPassword" th:text="${editar} ? 'Confirmar nueva contraseña' : 'Confirmar contraseña'">Confirmar contraseña</label>
+                    <div class="password-control">
+                        <input type="password" id="confirmarPassword" name="confirmarPassword" minlength="8" th:required="${!editar}"
+                               th:placeholder="${editar} ? 'Repite la nueva contraseña si la cambias' : 'Escríbela nuevamente'" autocomplete="new-password">
+                        <button class="password-toggle" type="button" data-toggle-password="confirmarPassword" aria-label="Mostrar contraseña" aria-pressed="false">
+                            <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg class="eye-off-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg>
+                        </button>
+                    </div>
                 </div>
                 <button type="submit" class="btn" th:text="${editar} ? 'Guardar Cambios' : 'Crear Residente'">Guardar</button>
             </form>
@@ -66,5 +84,6 @@
         </main>
     </div>
     <th:block th:replace="~{fragments/layout :: scriptDropdown}"></th:block>
+    <script th:src="@{/js/formulario-residente.js}"></script>
 </body>
 </html>
